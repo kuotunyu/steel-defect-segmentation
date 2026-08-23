@@ -47,11 +47,35 @@ OVERLAY_COLORS = {1: (0, 0, 255), 2: (0, 255, 0), 3: (255, 0, 0), 4: (0, 255, 25
 
 def rle_decode(rle: str, height: int = IMG_HEIGHT, width: int = IMG_WIDTH) -> np.ndarray:
     """Decode a column-major RLE string into a binary uint8 mask of (height, width)."""
-    tokens = np.array(rle.split(), dtype=np.int64)
-    starts, lengths = tokens[0::2] - 1, tokens[1::2]  # RLE positions are 1-indexed
+    if height <= 0 or width <= 0:
+        raise ValueError("mask dimensions must be positive")
+
+    raw_tokens = rle.split()
     flat = np.zeros(height * width, dtype=np.uint8)
-    for start, length in zip(starts, lengths, strict=True):
-        flat[start : start + length] = 1
+    if not raw_tokens:
+        return flat.reshape((height, width), order="F")
+    if len(raw_tokens) % 2:
+        raise ValueError("RLE must contain complete start/length pairs")
+    try:
+        tokens = [int(token) for token in raw_tokens]
+    except ValueError as exc:
+        raise ValueError("RLE start/length tokens must be integers") from exc
+
+    previous_start = 0
+    previous_end = 0
+    for start, length in zip(tokens[0::2], tokens[1::2], strict=True):
+        if start <= 0 or length <= 0:
+            raise ValueError("RLE starts and lengths must be positive")
+        if start <= previous_start:
+            raise ValueError("RLE starts must be strictly ordered")
+        end = start + length - 1
+        if end > flat.size:
+            raise ValueError("RLE run exceeds mask size")
+        if previous_end and start <= previous_end:
+            raise ValueError("RLE runs must not overlap")
+        flat[start - 1 : end] = 1
+        previous_start = start
+        previous_end = end
     return flat.reshape((height, width), order="F")
 
 

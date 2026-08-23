@@ -17,6 +17,22 @@ def test_rle_decode_uses_column_major_order() -> None:
     np.testing.assert_array_equal(mask, expected)
 
 
+@pytest.mark.parametrize(
+    ("rle", "expected"),
+    [
+        (
+            "1 1 3 1 6 1",
+            np.array([[1, 1, 0], [0, 0, 1]], dtype=np.uint8),
+        ),
+        ("6 1", np.array([[0, 0, 0], [0, 0, 1]], dtype=np.uint8)),
+        ("1 6", np.ones((2, 3), dtype=np.uint8)),
+        ("", np.zeros((2, 3), dtype=np.uint8)),
+    ],
+)
+def test_rle_decode_handles_literal_image_boundaries(rle: str, expected: np.ndarray) -> None:
+    np.testing.assert_array_equal(rle_decode(rle, height=2, width=3), expected)
+
+
 def test_rle_roundtrip_preserves_separate_runs() -> None:
     mask = np.array(
         [
@@ -37,8 +53,32 @@ def test_rle_encode_handles_an_empty_mask() -> None:
 
 
 def test_rle_decode_rejects_an_incomplete_start_length_pair() -> None:
-    with pytest.raises(ValueError, match="shorter"):
+    with pytest.raises(ValueError, match="start/length pairs"):
         rle_decode("1 2 4", height=2, width=3)
+
+
+@pytest.mark.parametrize(
+    ("rle", "message"),
+    [
+        ("one 2", "integers"),
+        ("0 1", "positive"),
+        ("1 0", "positive"),
+        ("1 -1", "positive"),
+        ("7 1", "exceeds mask size"),
+        ("6 2", "exceeds mask size"),
+        ("3 2 2 1", "strictly ordered"),
+        ("1 3 3 1", "overlap"),
+    ],
+)
+def test_rle_decode_rejects_malformed_or_noncanonical_runs(rle: str, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        rle_decode(rle, height=2, width=3)
+
+
+@pytest.mark.parametrize(("height", "width"), [(0, 3), (2, 0), (-1, 3), (2, -1)])
+def test_rle_decode_rejects_nonpositive_dimensions(height: int, width: int) -> None:
+    with pytest.raises(ValueError, match="dimensions must be positive"):
+        rle_decode("1 1", height=height, width=width)
 
 
 def test_polygon_to_label_line_zero_indexes_and_clips_coordinates() -> None:
