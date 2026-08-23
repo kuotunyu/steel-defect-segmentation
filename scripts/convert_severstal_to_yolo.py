@@ -115,6 +115,14 @@ def verify_roundtrip(df: pd.DataFrame) -> None:
     print(f"RLE round-trip check passed for all {len(df)} annotations.")
 
 
+def _as_binary_mask(mask: np.ndarray) -> np.ndarray:
+    """Return a contiguous uint8 mask after validating the OpenCV boundary."""
+    array = np.asarray(mask)
+    if array.ndim != 2 or 0 in array.shape or not np.all((array == 0) | (array == 1)):
+        raise ValueError("mask must be a non-empty 2-D binary mask")
+    return np.ascontiguousarray(array, dtype=np.uint8)
+
+
 def mask_to_instances(mask: np.ndarray, min_area: int) -> tuple[list[np.ndarray], int, int]:
     """Split a class mask into instance masks via 8-connected components.
 
@@ -122,7 +130,10 @@ def mask_to_instances(mask: np.ndarray, min_area: int) -> tuple[list[np.ndarray]
     """
     import cv2
 
-    n_labels, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    if min_area < 1:
+        raise ValueError("min_area must be positive")
+    binary_mask = _as_binary_mask(mask)
+    n_labels, labels, stats, _ = cv2.connectedComponentsWithStats(binary_mask, connectivity=8)
     instances, dropped, with_holes = [], 0, 0
     for i in range(1, n_labels):
         if stats[i, cv2.CC_STAT_AREA] < min_area:
@@ -140,7 +151,8 @@ def instance_to_polygon(inst_mask: np.ndarray) -> np.ndarray | None:
     """Return the outer contour of one instance as an (N, 2) pixel-coord array."""
     import cv2
 
-    contours, _ = cv2.findContours(inst_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    binary_mask = _as_binary_mask(inst_mask)
+    contours, _ = cv2.findContours(binary_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
         return None
     contour = max(contours, key=cv2.contourArea).squeeze(axis=1)
@@ -151,7 +163,15 @@ def instance_to_polygon(inst_mask: np.ndarray) -> np.ndarray | None:
 
 def polygon_to_label_line(class_id: int, polygon: np.ndarray) -> str:
     """Format one instance as a YOLO-seg label line with normalized coordinates."""
-    normalized = polygon.astype(np.float64) / [IMG_WIDTH, IMG_HEIGHT]
+    if isinstance(class_id, bool) or not isinstance(class_id, (int, np.integer)) or not 1 <= class_id <= NUM_CLASSES:
+        raise ValueError(f"class_id must be in 1..{NUM_CLASSES}")
+    polygon_array = np.asarray(polygon)
+    if polygon_array.ndim != 2 or polygon_array.shape[1:] != (2,) or len(polygon_array) < 3:
+        raise ValueError("polygon must have shape (N, 2) and at least three points")
+    normalized = polygon_array.astype(np.float64)
+    if not np.all(np.isfinite(normalized)):
+        raise ValueError("polygon coordinates must be finite")
+    normalized = normalized / [IMG_WIDTH, IMG_HEIGHT]
     normalized = normalized.clip(0.0, 1.0)
     coords = " ".join(f"{x:.6f} {y:.6f}" for x, y in normalized)
     return f"{class_id - 1} {coords}"  # Severstal 1-4 -> YOLO 0-3

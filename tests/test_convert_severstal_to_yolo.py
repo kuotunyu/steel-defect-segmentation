@@ -1,8 +1,11 @@
 import random
 
+import cv2
 import numpy as np
 import pytest
 from scripts.convert_severstal_to_yolo import (
+    instance_to_polygon,
+    mask_to_instances,
     polygon_to_label_line,
     rle_decode,
     rle_encode,
@@ -87,6 +90,141 @@ def test_polygon_to_label_line_zero_indexes_and_clips_coordinates() -> None:
     line = polygon_to_label_line(1, polygon)
 
     assert line == "0 0.000000 0.000000 1.000000 1.000000 0.000000 1.000000"
+
+
+def test_mask_to_instances_uses_eight_connectivity_for_diagonal_pixels() -> None:
+    mask = np.zeros((4, 4), dtype=np.uint8)
+    mask[1, 1] = 1
+    mask[2, 2] = 1
+
+    instances, dropped, with_holes = mask_to_instances(mask, min_area=1)
+
+    assert len(instances) == 1
+    assert int(instances[0].sum()) == 2
+    assert dropped == 0
+    assert with_holes == 0
+
+
+def test_mask_to_instances_separates_islands_and_drops_small_fragments() -> None:
+    mask = np.zeros((6, 6), dtype=np.uint8)
+    mask[0, 0] = 1
+    mask[3:5, 3:5] = 1
+
+    instances, dropped, with_holes = mask_to_instances(mask, min_area=2)
+
+    assert len(instances) == 1
+    assert int(instances[0].sum()) == 4
+    assert dropped == 1
+    assert with_holes == 0
+
+
+def test_mask_to_instances_counts_a_hole_bearing_component() -> None:
+    mask = np.zeros((7, 7), dtype=np.uint8)
+    mask[1:6, 1:6] = 1
+    mask[2:5, 2:5] = 0
+
+    instances, dropped, with_holes = mask_to_instances(mask, min_area=1)
+
+    assert len(instances) == 1
+    assert dropped == 0
+    assert with_holes == 1
+
+
+@pytest.mark.parametrize(
+    "mask",
+    [
+        np.zeros((1, 2, 3), dtype=np.uint8),
+        np.array([[0, 2], [0, 1]], dtype=np.uint8),
+        np.empty((0, 3), dtype=np.uint8),
+    ],
+)
+def test_mask_to_instances_rejects_invalid_masks(mask: np.ndarray) -> None:
+    with pytest.raises(ValueError, match="2-D binary mask"):
+        mask_to_instances(mask, min_area=1)
+
+
+def test_mask_to_instances_rejects_nonpositive_min_area() -> None:
+    with pytest.raises(ValueError, match="min_area must be positive"):
+        mask_to_instances(np.ones((2, 2), dtype=np.uint8), min_area=0)
+
+
+def test_instance_to_polygon_returns_rectangle_outer_contour() -> None:
+    mask = np.zeros((5, 5), dtype=np.uint8)
+    mask[1:4, 1:4] = 1
+
+    polygon = instance_to_polygon(mask)
+
+    assert polygon is not None
+    assert {tuple(point) for point in polygon.tolist()} == {(1, 1), (1, 3), (3, 1), (3, 3)}
+
+
+def test_instance_to_polygon_rejects_a_single_pixel_as_degenerate() -> None:
+    mask = np.zeros((3, 3), dtype=np.uint8)
+    mask[1, 1] = 1
+
+    assert instance_to_polygon(mask) is None
+
+
+def test_instance_to_polygon_rejects_a_nonbinary_mask_before_opencv() -> None:
+    mask = np.array([[0, 2], [1, 0]], dtype=np.uint8)
+
+    with pytest.raises(ValueError, match="2-D binary mask"):
+        instance_to_polygon(mask)
+
+
+def test_instance_to_polygon_outer_contour_is_lossy_for_holes() -> None:
+    mask = np.zeros((7, 7), dtype=np.uint8)
+    mask[1:6, 1:6] = 1
+    mask[2:5, 2:5] = 0
+
+    polygon = instance_to_polygon(mask)
+
+    assert polygon is not None
+    reconstructed = np.zeros_like(mask)
+    cv2.fillPoly(reconstructed, [polygon.reshape(-1, 1, 2)], 1)
+    assert mask[3, 3] == 0
+    assert reconstructed[3, 3] == 1
+
+
+def test_instance_to_polygon_selects_largest_contour_for_disconnected_input() -> None:
+    mask = np.zeros((8, 8), dtype=np.uint8)
+    mask[0:2, 0:2] = 1
+    mask[4:8, 4:8] = 1
+
+    polygon = instance_to_polygon(mask)
+
+    assert polygon is not None
+    assert int(polygon[:, 0].min()) == 4
+    assert int(polygon[:, 1].min()) == 4
+
+
+@pytest.mark.parametrize("class_id", [0, 5])
+def test_polygon_to_label_line_rejects_invalid_class_ids(class_id: int) -> None:
+    polygon = np.array([[0, 0], [1, 0], [1, 1]])
+
+    with pytest.raises(ValueError, match="class_id must be in 1..4"):
+        polygon_to_label_line(class_id, polygon)
+
+
+@pytest.mark.parametrize(
+    "polygon",
+    [
+        np.array([0, 0, 1, 0, 1, 1]),
+        np.array([[0, 0], [1, 1]]),
+        np.array([[0, 0, 1], [1, 0, 1], [1, 1, 1]]),
+    ],
+)
+def test_polygon_to_label_line_rejects_invalid_shapes(polygon: np.ndarray) -> None:
+    with pytest.raises(ValueError, match=r"shape \(N, 2\).+three points"):
+        polygon_to_label_line(1, polygon)
+
+
+@pytest.mark.parametrize("nonfinite", [np.nan, np.inf, -np.inf])
+def test_polygon_to_label_line_rejects_nonfinite_coordinates(nonfinite: float) -> None:
+    polygon = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, nonfinite]])
+
+    with pytest.raises(ValueError, match="finite"):
+        polygon_to_label_line(1, polygon)
 
 
 def test_stratified_split_is_deterministic_and_keeps_strata_represented() -> None:
