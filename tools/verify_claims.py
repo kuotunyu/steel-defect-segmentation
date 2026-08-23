@@ -10,6 +10,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from app.model_artifact import HF_MODEL_FILE, HF_MODEL_REVISION, HF_MODEL_SHA256
+
 ALLOWED_STATUSES = {
     "verified-static",
     "verified-external-metadata",
@@ -167,18 +169,25 @@ def verify_repository_claims(root: Path) -> list[str]:
     root = root.resolve()
     claims_document = _read_json(root / "release" / "claims.json")
     claims, errors = _claim_map(claims_document)
+    for claim_id, claim in claims.items():
+        for evidence_path in claim.get("evidence", []):
+            if not isinstance(evidence_path, str) or not evidence_path or Path(evidence_path).is_absolute():
+                errors.append(f"{claim_id}.evidence invalid: {evidence_path!r}")
+            elif not (root / evidence_path).is_file():
+                errors.append(f"{claim_id}.evidence missing: {evidence_path}")
 
     baseline_eval = _parse_eval_report(root / "reports" / "eval_results.md")
     dataset = _parse_dataset_stats(root / "reports" / "dataset_stats.md")
     benchmark = _parse_benchmark(root / "reports" / "benchmark.md")
     training = _parse_training_log(root / "reports" / "training_results.csv")
+    hf_values = _hf_values(_read_json(root / "release" / "huggingface-evidence.json"))
     actual_by_claim = {
         "dataset.split_summary": dataset["summary"],
         "metrics.baseline_eval": baseline_eval["overall"],
         "metrics.baseline_per_class": baseline_eval["classes"],
         "benchmark.onnx_latency": benchmark,
         "training.baseline_log": training,
-        "hf.model_revision": _hf_values(_read_json(root / "release" / "huggingface-evidence.json")),
+        "hf.model_revision": hf_values,
     }
 
     weighted_report = root / "reports" / "defect1_weighted" / "eval_results.md"
@@ -210,6 +219,17 @@ def verify_repository_claims(root: Path) -> list[str]:
                     f"{class_name}.{field}: eval_results={eval_counts[field]!r}, "
                     f"dataset_stats={dataset_counts[field]!r}"
                 )
+    if HF_MODEL_FILE != "steel_defect_yolo26s_seg_best.onnx":
+        errors.append(f"app.model_artifact.filename: unexpected pinned filename {HF_MODEL_FILE!r}")
+    if HF_MODEL_REVISION != hf_values["main_revision"]:
+        errors.append(
+            f"app.model_artifact.revision: app={HF_MODEL_REVISION!r}, evidence={hf_values['main_revision']!r}"
+        )
+    if HF_MODEL_SHA256 != hf_values["onnx_lfs_sha256"]:
+        errors.append(
+            f"app.model_artifact.onnx_lfs_sha256: app={HF_MODEL_SHA256!r}, "
+            f"evidence={hf_values['onnx_lfs_sha256']!r}"
+        )
     return sorted(errors)
 
 

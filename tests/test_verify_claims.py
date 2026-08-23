@@ -163,3 +163,15 @@ def test_static_evidence_mutations_are_reported(
 
 def test_candidate_committed_claims_match_their_static_evidence() -> None:
     assert verify_repository_claims(Path(".")) == []
+
+
+def test_claim_evidence_paths_must_exist(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    path = tmp_path / "release" / "claims.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["claims"][0]["evidence"] = ["reports/missing.md"]
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+    errors = verify_repository_claims(tmp_path)
+
+    assert any("dataset.split_summary.evidence missing: reports/missing.md" in error for error in errors)

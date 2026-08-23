@@ -10,6 +10,10 @@ permissions:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      NVIDIA_VISIBLE_DEVICES: "none"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -20,4 +24,17 @@ jobs:
       - name: Lint
         run: uv run --only-group dev ruff check .
       - name: Test
-        run: uv run --only-group dev pytest
+        run: uv run --only-group dev pytest -q -p no:cacheprovider
+      - name: Prove model runtimes are absent
+        run: |
+          uv run --only-group dev python -c "import importlib.util; forbidden=('torch','ultralytics','onnxruntime'); found=[name for name in forbidden if importlib.util.find_spec(name) is not None]; assert not found, found"
+      - name: Verify static claims
+        run: uv run --only-group dev python -m tools.verify_claims --root .
+      - name: Audit publication boundary
+        run: uv run --only-group dev python -m tools.release_audit check --root .
+      - name: Build and audit clean export
+        run: |
+          audit_parent="$(mktemp -d)"
+          uv run --only-group dev python -m tools.build_public_export "$audit_parent/public-export" --root .
+          uv run --only-group dev python -m tools.verify_claims --root "$audit_parent/public-export"
+          uv run --only-group dev python -m tools.release_audit check --root "$audit_parent/public-export"

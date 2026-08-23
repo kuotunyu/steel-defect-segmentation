@@ -15,8 +15,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "834c7ed73b701389b1b822f6cf4cc1d6b47c0960501ce27150dde84f9d242331",
-      "size": 469,
+      "sha256": "9da639163f1849e419a80cd0beca2d0a1c55b1b663e6e05f9ba5e002c64d05c4",
+      "size": 1525,
       "category": "ci",
       "license_basis": "project-authored; MIT repository license"
     },
@@ -36,17 +36,24 @@
     },
     {
       "path": "README.md",
-      "sha256": "44c75c01043622ecc174f9f97f08172b3986655cfc119e935595780b7a968af1",
-      "size": 10598,
+      "sha256": "255432db8054f75bdb76cb0da886cc4bb4b5c70671661bbf9f985490fbc687d0",
+      "size": 7281,
       "category": "documentation",
       "license_basis": "project-authored; MIT repository license"
     },
     {
       "path": "app/app.py",
-      "sha256": "9184c17123ef55dbcf351c9de2678439b24110f26929c8a1d8b7940d41210b2b",
-      "size": 4566,
+      "sha256": "38499ff861e7eabecd330b21bcd1d37a84384e1f38cb67fcb4f939eef23af6e7",
+      "size": 4963,
       "category": "source-code",
       "license_basis": "project-authored; MIT repository license; runtime dependencies separately licensed"
+    },
+    {
+      "path": "app/model_artifact.py",
+      "sha256": "a341de85890dd0b325a42f9e022b8a3ce1e59a2beca8762ef43361d7b48f6428",
+      "size": 1390,
+      "category": "source-code",
+      "license_basis": "project-authored; MIT repository license; external model separately licensed"
     },
     {
       "path": "app/requirements.txt",
@@ -85,10 +92,31 @@
     },
     {
       "path": "pyproject.toml",
-      "sha256": "5cf2bf885956fe8b6acd8845eede3a369d5c70037a13d481deddfcb45a526904",
-      "size": 1211,
+      "sha256": "365b5b59b66bc241681046878ea6c491b5273e15b6b6b21379a436a6e09abc34",
+      "size": 1207,
       "category": "dependency-metadata",
       "license_basis": "project-authored metadata; dependency licenses separate"
+    },
+    {
+      "path": "release/LICENSE_REVIEW.md",
+      "sha256": "640f0a91a607d1f3c1560c65ea4d19899f6552f68db8e7629f14d43c179a12f4",
+      "size": 4016,
+      "category": "release-policy",
+      "license_basis": "project-authored candidate review; MIT repository license"
+    },
+    {
+      "path": "release/PRIVACY_REVIEW.md",
+      "sha256": "b36f272b740aa57dba705664f5ac3991af8f42b40fc7d6566a14fcdc9bbd0721",
+      "size": 2187,
+      "category": "release-policy",
+      "license_basis": "project-authored candidate review; MIT repository license"
+    },
+    {
+      "path": "release/PUBLICATION_CHECKLIST.md",
+      "sha256": "29300bb8724087101731b184d2da0d5f22f38673a50a6c70387f137ffd2c9042",
+      "size": 2571,
+      "category": "release-policy",
+      "license_basis": "project-authored candidate checklist; MIT repository license"
     },
     {
       "path": "release/claims.json",
@@ -106,8 +134,8 @@
     },
     {
       "path": "release/publication-allowlist.json",
-      "sha256": "4b05b46b2bce4da58a70154776762b572d67b1abc33c77245d5fb032d070e8d4",
-      "size": 6228,
+      "sha256": "e01f2861faf31c8af4bc67a29aca6abf3f890ab3c5315980fcf04b98118a64a3",
+      "size": 7002,
       "category": "release-policy",
       "license_basis": "project-authored candidate policy; MIT repository license"
     },
@@ -217,6 +245,13 @@
       "license_basis": "project-authored synthetic tests; MIT repository license"
     },
     {
+      "path": "tests/test_model_artifact.py",
+      "sha256": "463dbebc7c33c3109d86798552e8abf96c61f70579cc2ed8276c42d96a914fef",
+      "size": 2177,
+      "category": "test-code",
+      "license_basis": "project-authored synthetic tests; MIT repository license"
+    },
+    {
       "path": "tests/test_release_audit.py",
       "sha256": "4e003b983977b68d497cc9ba3b63b33cbf8f000fe02e18e2f8f0a20621c51bfa",
       "size": 7301,
@@ -232,8 +267,8 @@
     },
     {
       "path": "tests/test_verify_claims.py",
-      "sha256": "6f16ebe54954f05d7d276b3840278d4d1a5b510ca8cb7422cbd0146a5bd81899",
-      "size": 6315,
+      "sha256": "5fa70e265a7d90d4bd2ea535ac6cd74d68635fe687155d20250d8bf4a948cac8",
+      "size": 6799,
       "category": "test-code",
       "license_basis": "project-authored synthetic tests; MIT repository license"
     },
@@ -260,15 +295,15 @@
     },
     {
       "path": "tools/verify_claims.py",
-      "sha256": "c1740cb287b6642364e20bb64ae30af8a00715af5e23fd5ab4f6b8b88b1befc1",
-      "size": 9093,
+      "sha256": "2dcdc4b785d750718b59645c1ebfeb673f6555e64987f8cee492e77f6d65621d",
+      "size": 10209,
       "category": "source-code",
       "license_basis": "project-authored; MIT repository license"
     },
     {
       "path": "uv.lock",
-      "sha256": "a48e43aed027fc05e698d14fc5aa463be6c8f38f5aa210a689be772209c28b36",
-      "size": 491814,
+      "sha256": "48b85b3fdf28f43834e5d3782adde3948eeb413b79df2524906b771ab5e7e3f7",
+      "size": 496070,
       "category": "dependency-lock",
       "license_basis": "generated dependency metadata; package licenses separate"
     }

@@ -21,25 +21,42 @@ import gradio as gr
 from ultralytics import YOLO
 
 try:
+    from .model_artifact import (
+        HF_MODEL_FILE,
+        HF_MODEL_REPO,
+        HF_MODEL_REVISION,
+        HF_MODEL_SHA256,
+        resolve_pinned_artifact,
+    )
     from .segmentation_stats import compute_mask_statistics, render_mask_statistics
 except ImportError:  # Support direct execution: ``python app/app.py``.
+    from model_artifact import (
+        HF_MODEL_FILE,
+        HF_MODEL_REPO,
+        HF_MODEL_REVISION,
+        HF_MODEL_SHA256,
+        resolve_pinned_artifact,
+    )
     from segmentation_stats import compute_mask_statistics, render_mask_statistics
 
 DESCRIPTION = (
     "Upload a steel surface image to detect and segment surface defects "
     "(YOLO26-seg trained on the Severstal Steel Defect Detection dataset)."
 )
-HF_MODEL_REPO = "steven0226/steel-defect-segmentation"
-HF_MODEL_FILE = "steel_defect_yolo26s_seg_best.onnx"
-
-
 def resolve_weights(weights: Path) -> Path:
-    """Return weights as-is if present locally, else download from the HF model repo."""
+    """Return a local path or a revision-pinned, checksum-verified HF artifact."""
     if weights.exists():
         return weights
     from huggingface_hub import hf_hub_download
 
-    return Path(hf_hub_download(HF_MODEL_REPO, HF_MODEL_FILE))
+    return resolve_pinned_artifact(
+        weights,
+        downloader=hf_hub_download,
+        repo_id=HF_MODEL_REPO,
+        filename=HF_MODEL_FILE,
+        revision=HF_MODEL_REVISION,
+        expected_sha256=HF_MODEL_SHA256,
+    )
 
 
 def build_demo(weights: Path, imgsz: int) -> gr.Blocks:
