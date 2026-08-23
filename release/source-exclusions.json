@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "source_head": "8fb6566998d3aacaf240ba63ad58bbc3b0dded49",
+  "excluded_tracked_path_count": 42,
+  "excluded_binary_image_count": 41,
+  "hashes_recorded": false,
+  "hash_policy": "A content hash would identify bytes but would not establish redistribution authorization.",
+  "groups": [
+    {
+      "category": "competition_prediction_overlay",
+      "contains_original_competition_image_pixels": true,
+      "publication_decision": "exclude",
+      "authorization_basis": "No auditable redistribution grant established during this review.",
+      "paths": [
+        "reports/defect1_weighted/figures/defect_1/1f4161475.jpg",
+        "reports/defect1_weighted/figures/defect_1/28adb8aeb.jpg",
+        "reports/defect1_weighted/figures/defect_1/433ee3ba0.jpg",
+        "reports/defect1_weighted/figures/defect_1/f9b98ab64.jpg",
+        "reports/defect1_weighted/figures/defect_2/0ea00bf92.jpg",
+        "reports/defect1_weighted/figures/defect_2/a8cd71412.jpg",
+        "reports/defect1_weighted/figures/defect_2/b963c168c.jpg",
+        "reports/defect1_weighted/figures/defect_2/fbc97ac61.jpg",
+        "reports/defect1_weighted/figures/defect_3/0986996f0.jpg",
+        "reports/defect1_weighted/figures/defect_3/3c4cc1168.jpg",
+        "reports/defect1_weighted/figures/defect_3/7fe5d431f.jpg",
+        "reports/defect1_weighted/figures/defect_3/8c81bbce4.jpg",
+        "reports/defect1_weighted/figures/defect_4/04c3aade7.jpg",
+        "reports/defect1_weighted/figures/defect_4/0582ac66c.jpg",
+        "reports/defect1_weighted/figures/defect_4/29694dc5d.jpg",
+        "reports/defect1_weighted/figures/defect_4/b68ac5910.jpg",
+        "reports/figures/defect_1/1f4161475.jpg",
+        "reports/figures/defect_1/28adb8aeb.jpg",
+        "reports/figures/defect_1/433ee3ba0.jpg",
+        "reports/figures/defect_1/f9b98ab64.jpg",
+        "reports/figures/defect_2/0ea00bf92.jpg",
+        "reports/figures/defect_2/a8cd71412.jpg",
+        "reports/figures/defect_2/b963c168c.jpg",
+        "reports/figures/defect_2/fbc97ac61.jpg",
+        "reports/figures/defect_3/0986996f0.jpg",
+        "reports/figures/defect_3/3c4cc1168.jpg",
+        "reports/figures/defect_3/7fe5d431f.jpg",
+        "reports/figures/defect_3/8c81bbce4.jpg",
+        "reports/figures/defect_4/04c3aade7.jpg",
+        "reports/figures/defect_4/0582ac66c.jpg",
+        "reports/figures/defect_4/29694dc5d.jpg",
+        "reports/figures/defect_4/b68ac5910.jpg"
+      ]
+    },
+    {
+      "category": "competition_sanity_overlay",
+      "contains_original_competition_image_pixels": true,
+      "publication_decision": "exclude",
+      "authorization_basis": "No auditable redistribution grant established during this review.",
+      "paths": [
+        "reports/sanity/2f6c4d0e7.jpg",
+        "reports/sanity/41411378e.jpg",
+        "reports/sanity/9d34d1ed3.jpg",
+        "reports/sanity/a4e947fb4.jpg",
+        "reports/sanity/c4aeca424.jpg"
+      ]
+    },
+    {
+      "category": "competition_prediction_demo",
+      "contains_original_competition_image_pixels": true,
+      "publication_decision": "exclude",
+      "authorization_basis": "No auditable redistribution grant established during this review.",
+      "paths": ["reports/figures/demo.gif"]
+    },
+    {
+      "category": "aggregate_derived_chart",
+      "contains_original_competition_image_pixels": false,
+      "publication_decision": "exclude",
+      "authorization_basis": "Conservative binary-clean policy; committed numeric CSV/Markdown evidence is retained instead.",
+      "paths": [
+        "reports/defect1_weighted/figures/training_curve.png",
+        "reports/figures/defect1_weighted_comparison.png",
+        "reports/figures/training_curve.png"
+      ]
+    },
+    {
+      "category": "stale_internal_document",
+      "contains_original_competition_image_pixels": false,
+      "publication_decision": "exclude",
+      "authorization_basis": "Scope exclusion; superseded by audited design, claims, and publication documents.",
+      "paths": ["plan.md"]
+    }
+  ]
+}
