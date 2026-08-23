@@ -1,0 +1,37 @@
+# secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+public-export/
+release-audit-output/
+*.egg-info/
+
+# local agent instructions
+CLAUDE.md
+.claude/
+
+# data & artifacts — never commit datasets, weights, or training runs
+data/
+datasets/
+weights/
+runs/
+*.pt
+*.onnx
+*.engine
+*.zip
+
+# notebooks
+.ipynb_checkpoints/
+
+# local dev tooling config (personal paths, not portable)
+.claude/
+
+# personal notes — not part of the public repo
+INTERVIEW_PREP.md

@@ -1,0 +1,49 @@
+[project]
+name = "steel-defect-segmentation"
+version = "0.1.0"
+description = "Steel surface defect instance segmentation with Ultralytics YOLO26 on the Severstal dataset"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "ultralytics>=8.4.0",
+    "opencv-python>=4.10",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "kaggle>=2.2",
+    "pyyaml>=6.0",
+    "onnx>=1.16",
+    "onnxslim>=0.1.82",
+    "onnxruntime-gpu>=1.19",
+    "gradio>=5.0",
+    "huggingface-hub>=0.26",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = [
+    "nbformat>=5.10",
+    # Needed by the CPU-only converter tests; no model-training stack is required.
+    "numpy>=1.26",
+    "opencv-python-headless>=4.10",
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+# This repository is an application/research pipeline, not a distributable
+# Python package. Scripts are run directly as documented in README.md.
+package = false
+
+[tool.ruff]
+line-length = 120
+src = ["app", "scripts", "tests"]
+# Colab cells intentionally interleave environment setup and imports.
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
