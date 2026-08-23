@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-08-24",
+  "source": {
+    "branch": "main",
+    "head": "8fb6566998d3aacaf240ba63ad58bbc3b0dded49",
+    "worktree_status": "clean",
+    "remote_name": "practice",
+    "remote_url": "https://github.com/tun0000/steel-defect-segmentation.git",
+    "push_prohibited": true
+  },
+  "candidate": {
+    "history_mode": "fresh-allowlist-only",
+    "inherits_source_git_objects": false,
+    "inherits_source_remote": false
+  },
+  "local_absolute_path_recorded": false
+}

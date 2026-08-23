@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-08-24",
+  "status_definitions": {
+    "verified-static": "Consistent with committed non-model evidence or CPU-only synthetic tests.",
+    "verified-external-metadata": "Observed in immutable external repository metadata without downloading an artifact.",
+    "historical-unreproduced": "Recorded by the source repository but not rerun for this candidate.",
+    "blocked": "Required evidence is absent; do not publish as a verified claim.",
+    "excluded": "Deliberately outside the public candidate."
+  },
+  "claims": [
+    {
+      "id": "dataset.split_summary",
+      "status": "historical-unreproduced",
+      "value": {
+        "seed": 42,
+        "train_images": 6598,
+        "val_images": 734
+      },
+      "evidence": ["reports/dataset_stats.md"],
+      "limitations": "No historical train/validation ImageId manifest was committed, so membership and leakage cannot be independently reconstructed.",
+      "publication_wording": "The historical source report records 6,598 train and 734 validation images at seed 42; this candidate did not rerun the conversion."
+    },
+    {
+      "id": "metrics.baseline_eval",
+      "status": "historical-unreproduced",
+      "value": {
+        "mask_map50": "0.5869",
+        "mask_map50_95": "0.2324",
+        "box_map50": "0.6586",
+        "box_map50_95": "0.3428"
+      },
+      "evidence": ["reports/eval_results.md"],
+      "limitations": "The model, dataset, command transcript, and raw prediction outputs were not available for an independent rerun.",
+      "publication_wording": "A committed historical evaluation report records mask mAP50 0.5869 and mask mAP50-95 0.2324; these values were not rerun for this candidate."
+    },
+    {
+      "id": "metrics.baseline_per_class",
+      "status": "historical-unreproduced",
+      "value": {
+        "defect_1": {"val_images": 90, "val_instances": 293, "mask_map50": "0.5370", "mask_map50_95": "0.1728"},
+        "defect_2": {"val_images": 25, "val_instances": 30, "mask_map50": "0.5433", "mask_map50_95": "0.1807"},
+        "defect_3": {"val_images": 514, "val_instances": 1479, "mask_map50": "0.6252", "mask_map50_95": "0.2599"},
+        "defect_4": {"val_images": 80, "val_instances": 210, "mask_map50": "0.6424", "mask_map50_95": "0.3161"}
+      },
+      "evidence": ["reports/eval_results.md", "reports/dataset_stats.md"],
+      "limitations": "Counts are cross-file consistent, but metric computation was not rerun.",
+      "publication_wording": "Per-class values are historical committed report values, not current-version guarantees."
+    },
+    {
+      "id": "benchmark.onnx_latency",
+      "status": "historical-unreproduced",
+      "value": {
+        "imgsz": 1024,
+        "batch": 1,
+        "warmup": 10,
+        "iters": 100,
+        "gpu": {"mean_ms": "8.04", "p50_ms": "8.08", "p95_ms": "8.46"},
+        "cpu": {"mean_ms": "167.39", "p50_ms": "166.70", "p95_ms": "179.35"}
+      },
+      "evidence": ["reports/benchmark.md", "scripts/export_benchmark.py"],
+      "limitations": "Only summary statistics were committed; raw samples, CPU model, OS, ONNX Runtime version, and immutable model-to-report linkage are absent.",
+      "publication_wording": "The historical source benchmark records these values for its stated protocol; performance varies by hardware/software and was not rerun."
+    },
+    {
+      "id": "training.baseline_log",
+      "status": "verified-static",
+      "value": {"rows": 99, "max_mask_map50_95_epoch": 92, "max_mask_map50_95": "0.24294"},
+      "evidence": ["reports/training_results.csv"],
+      "limitations": "This verifies CSV contents only, not checkpoint selection or model identity.",
+      "publication_wording": "The committed baseline CSV contains 99 epoch rows and its highest logged mask mAP50-95 occurs at epoch 92."
+    },
+    {
+      "id": "metrics.weighted_eval",
+      "status": "historical-unreproduced",
+      "value": {"mask_map50": "0.5599", "mask_map50_95": "0.2156", "box_map50": "0.6221", "box_map50_95": "0.3188"},
+      "evidence": ["reports/defect1_weighted/eval_results.md"],
+      "limitations": "Static report only; not rerun.",
+      "publication_wording": "The historical weighted-run report records mask mAP50 0.5599 and mask mAP50-95 0.2156."
+    },
+    {
+      "id": "metrics.weighted_per_class",
+      "status": "historical-unreproduced",
+      "value": {
+        "defect_1": {"val_images": 90, "val_instances": 293, "mask_map50": "0.5226", "mask_map50_95": "0.1789"},
+        "defect_2": {"val_images": 25, "val_instances": 30, "mask_map50": "0.4911", "mask_map50_95": "0.1449"},
+        "defect_3": {"val_images": 514, "val_instances": 1479, "mask_map50": "0.6089", "mask_map50_95": "0.2645"},
+        "defect_4": {"val_images": 80, "val_instances": 210, "mask_map50": "0.6168", "mask_map50_95": "0.2739"}
+      },
+      "evidence": ["reports/defect1_weighted/eval_results.md"],
+      "limitations": "Static report only; not rerun.",
+      "publication_wording": "Per-class weighted-run values are historical committed evidence only."
+    },
+    {
+      "id": "training.weighted_log",
+      "status": "verified-static",
+      "value": {"rows": 60, "max_mask_map50_95_epoch": 45, "max_mask_map50_95": "0.22067"},
+      "evidence": ["reports/defect1_weighted/training_results.csv"],
+      "limitations": "This verifies CSV contents only, not checkpoint selection or class-weight callback behavior.",
+      "publication_wording": "The committed weighted CSV contains 60 rows and its highest logged mask mAP50-95 occurs at epoch 45."
+    },
+    {
+      "id": "hf.model_revision",
+      "status": "verified-external-metadata",
+      "value": {
+        "main_revision": "992bcbfbe53013eb0e3efbaba3356d6eb52f7152",
+        "onnx_lfs_sha256": "6571dd111fb331d27b2c844312c328d348172df9b5029cf2a554a6ea56b9ae19",
+        "onnx_size": 42055906,
+        "pt_lfs_sha256": "b58dd904b9760f2c493bb37d2897deabd7035111495cc45eb414ab8d4e04f914",
+        "pt_size": 23329949
+      },
+      "evidence": ["release/huggingface-evidence.json"],
+      "limitations": "Repository metadata was observed without downloading or inspecting either model artifact.",
+      "publication_wording": "Optional external model references must pin HF revision 992bcbfbe53013eb0e3efbaba3356d6eb52f7152 and verify the recorded artifact SHA-256."
+    },
+    {
+      "id": "linkage.hf_model_to_reports",
+      "status": "blocked",
+      "value": null,
+      "evidence": ["release/huggingface-evidence.json", "reports/eval_results.md", "reports/benchmark.md"],
+      "limitations": "The HF card contains no source Git SHA, training run ID, split manifest, evaluation command capture, or benchmark environment lock.",
+      "publication_wording": "Do not claim the current HF artifacts are cryptographically linked to the committed evaluation or benchmark reports."
+    },
+    {
+      "id": "split.historical_membership",
+      "status": "blocked",
+      "value": null,
+      "evidence": ["reports/dataset_stats.md"],
+      "limitations": "Aggregate counts cannot prove historical ImageId non-overlap or content-level deduplication.",
+      "publication_wording": "The current converter enforces synthetic ImageId invariants; the historical split itself is not independently auditable from committed evidence."
+    },
+    {
+      "id": "converter.synthetic_contracts",
+      "status": "verified-static",
+      "value": "column-major RLE; strict runs; 8-connected components; outer-contour polygons; deterministic ImageId split guards",
+      "evidence": ["scripts/convert_severstal_to_yolo.py", "tests/test_convert_severstal_to_yolo.py"],
+      "limitations": "Synthetic tests do not validate the historical dataset conversion. Outer contours intentionally fill holes when represented as one YOLO polygon.",
+      "publication_wording": "CPU-only synthetic tests verify converter contracts; hole-bearing masks remain a documented lossy conversion."
+    },
+    {
+      "id": "redistribution.image_artifacts",
+      "status": "excluded",
+      "value": "all source report JPG/PNG/GIF artifacts",
+      "evidence": ["release/source-exclusions.json"],
+      "limitations": "No auditable redistribution grant was established for image-bearing competition derivatives.",
+      "publication_wording": "Competition images, overlays, demo GIFs, and binary charts are not included."
+    },
+    {
+      "id": "license.ultralytics_model",
+      "status": "verified-external-metadata",
+      "value": "AGPL-3.0 or applicable Ultralytics Enterprise license",
+      "evidence": ["release/huggingface-evidence.json", "release/LICENSE_REVIEW.md"],
+      "limitations": "This candidate does not determine whether an Enterprise license exists for any user.",
+      "publication_wording": "Model/runtime use is subject to Ultralytics AGPL-3.0 or applicable Enterprise terms; closed-source/commercial deployment requires a separate rights review."
+    }
+  ]
+}

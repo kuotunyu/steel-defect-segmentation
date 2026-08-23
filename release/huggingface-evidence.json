@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-08-24",
+  "observation_method": "public repository pages only; no artifact downloaded",
+  "model_id": "steven0226/steel-defect-segmentation",
+  "main_revision": "992bcbfbe53013eb0e3efbaba3356d6eb52f7152",
+  "visible_commit_count": 4,
+  "license_tag": "agpl-3.0",
+  "artifact_add_revision": "035e0638d712450d8cff2416a2dab2ec3368ed49",
+  "files": [
+    {
+      "path": "steel_defect_yolo26s_seg_best.onnx",
+      "lfs_sha256": "6571dd111fb331d27b2c844312c328d348172df9b5029cf2a554a6ea56b9ae19",
+      "size": 42055906
+    },
+    {
+      "path": "steel_defect_yolo26s_seg_best.pt",
+      "lfs_sha256": "b58dd904b9760f2c493bb37d2897deabd7035111495cc45eb414ab8d4e04f914",
+      "size": 23329949
+    }
+  ],
+  "source_urls": [
+    "https://huggingface.co/steven0226/steel-defect-segmentation/tree/main",
+    "https://huggingface.co/steven0226/steel-defect-segmentation/commit/992bcbfbe53013eb0e3efbaba3356d6eb52f7152",
+    "https://huggingface.co/steven0226/steel-defect-segmentation/commit/035e0638d712450d8cff2416a2dab2ec3368ed49"
+  ],
+  "git_linkage": {
+    "source_git_sha_in_model_card": null,
+    "training_run_id_in_model_card": null,
+    "split_manifest_in_model_card": null,
+    "status": "blocked"
+  },
+  "hash_semantics": "artifact identity metadata only; not authorization or proof of report linkage"
+}

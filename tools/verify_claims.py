@@ -1,0 +1,229 @@
+"""Cross-check structured release claims against committed static evidence."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+ALLOWED_STATUSES = {
+    "verified-static",
+    "verified-external-metadata",
+    "historical-unreproduced",
+    "blocked",
+    "excluded",
+}
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _parse_eval_report(path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    overall_match = re.search(
+        r"Overall — mask mAP50: ([0-9.]+), mask mAP50-95: ([0-9.]+)\*\* "
+        r"\(box mAP50: ([0-9.]+), box mAP50-95: ([0-9.]+)\)",
+        text,
+    )
+    if overall_match is None:
+        raise ValueError(f"cannot parse overall metrics from {path.as_posix()}")
+    classes: dict[str, dict[str, Any]] = {}
+    for line in text.splitlines():
+        if not line.startswith("| defect_"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) != 9:
+            raise ValueError(f"cannot parse class row from {path.as_posix()}: {line}")
+        classes[cells[0]] = {
+            "val_images": int(cells[1]),
+            "val_instances": int(cells[2]),
+            "mask_map50": cells[5],
+            "mask_map50_95": cells[6],
+        }
+    return {
+        "overall": {
+            "mask_map50": overall_match.group(1),
+            "mask_map50_95": overall_match.group(2),
+            "box_map50": overall_match.group(3),
+            "box_map50_95": overall_match.group(4),
+        },
+        "classes": classes,
+    }
+
+
+def _parse_dataset_stats(path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    seed_match = re.search(r"- seed: (\d+)", text)
+    kept_match = re.search(r"- kept: (\d+) train / (\d+) val images", text)
+    if seed_match is None or kept_match is None:
+        raise ValueError(f"cannot parse split summary from {path.as_posix()}")
+    classes: dict[str, dict[str, int]] = {}
+    for line in text.splitlines():
+        if not line.startswith("| defect_"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) != 7:
+            raise ValueError(f"cannot parse dataset class row from {path.as_posix()}: {line}")
+        classes[cells[0]] = {"val_images": int(cells[2]), "val_instances": int(cells[4])}
+    return {
+        "summary": {
+            "seed": int(seed_match.group(1)),
+            "train_images": int(kept_match.group(1)),
+            "val_images": int(kept_match.group(2)),
+        },
+        "classes": classes,
+    }
+
+
+def _parse_benchmark(path: Path) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    protocol_match = re.search(r"imgsz=(\d+), batch=(\d+), warmup=(\d+), iters=(\d+)", text)
+    if protocol_match is None:
+        raise ValueError(f"cannot parse benchmark protocol from {path.as_posix()}")
+    devices: dict[str, dict[str, str]] = {}
+    for line in text.splitlines():
+        if line.startswith("| GPU ("):
+            device = "gpu"
+        elif line.startswith("| CPU ("):
+            device = "cpu"
+        else:
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        devices[device] = {"mean_ms": cells[1], "p50_ms": cells[2], "p95_ms": cells[3]}
+    return {
+        "imgsz": int(protocol_match.group(1)),
+        "batch": int(protocol_match.group(2)),
+        "warmup": int(protocol_match.group(3)),
+        "iters": int(protocol_match.group(4)),
+        **devices,
+    }
+
+
+def _parse_training_log(path: Path) -> dict[str, Any]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows or "metrics/mAP50-95(M)" not in rows[0]:
+        raise ValueError(f"cannot parse mask training metrics from {path.as_posix()}")
+    best = max(rows, key=lambda row: Decimal(row["metrics/mAP50-95(M)"]))
+    return {
+        "rows": len(rows),
+        "max_mask_map50_95_epoch": int(best["epoch"]),
+        "max_mask_map50_95": best["metrics/mAP50-95(M)"],
+    }
+
+
+def _compare(errors: list[str], claim_id: str, expected: Any, actual: Any, field: str = "") -> None:
+    prefix = f"{claim_id}.{field}" if field else claim_id
+    if isinstance(expected, dict):
+        if not isinstance(actual, dict):
+            errors.append(f"{prefix}: expected object, found {type(actual).__name__}")
+            return
+        for key, expected_value in expected.items():
+            if key not in actual:
+                errors.append(f"{prefix}.{key}: missing from static evidence")
+            else:
+                _compare(errors, claim_id, expected_value, actual[key], f"{field}.{key}".strip("."))
+    elif expected != actual:
+        errors.append(f"{prefix}: claim={expected!r}, evidence={actual!r}")
+
+
+def _claim_map(claims_document: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    errors: list[str] = []
+    claims: dict[str, dict[str, Any]] = {}
+    for claim in claims_document.get("claims", []):
+        claim_id = claim.get("id")
+        if not isinstance(claim_id, str) or not claim_id:
+            errors.append("claims.json: every claim requires a non-empty id")
+            continue
+        if claim_id in claims:
+            errors.append(f"claims.json: duplicate claim id {claim_id}")
+            continue
+        if claim.get("status") not in ALLOWED_STATUSES:
+            errors.append(f"{claim_id}.status: unsupported status {claim.get('status')!r}")
+        claims[claim_id] = claim
+    return claims, errors
+
+
+def _hf_values(evidence: dict[str, Any]) -> dict[str, Any]:
+    files = {entry["path"]: entry for entry in evidence.get("files", [])}
+    onnx = files.get("steel_defect_yolo26s_seg_best.onnx", {})
+    pt = files.get("steel_defect_yolo26s_seg_best.pt", {})
+    return {
+        "main_revision": evidence.get("main_revision"),
+        "onnx_lfs_sha256": onnx.get("lfs_sha256"),
+        "onnx_size": onnx.get("size"),
+        "pt_lfs_sha256": pt.get("lfs_sha256"),
+        "pt_size": pt.get("size"),
+    }
+
+
+def verify_repository_claims(root: Path) -> list[str]:
+    """Return static-evidence mismatches without running models or datasets."""
+    root = root.resolve()
+    claims_document = _read_json(root / "release" / "claims.json")
+    claims, errors = _claim_map(claims_document)
+
+    baseline_eval = _parse_eval_report(root / "reports" / "eval_results.md")
+    dataset = _parse_dataset_stats(root / "reports" / "dataset_stats.md")
+    benchmark = _parse_benchmark(root / "reports" / "benchmark.md")
+    training = _parse_training_log(root / "reports" / "training_results.csv")
+    actual_by_claim = {
+        "dataset.split_summary": dataset["summary"],
+        "metrics.baseline_eval": baseline_eval["overall"],
+        "metrics.baseline_per_class": baseline_eval["classes"],
+        "benchmark.onnx_latency": benchmark,
+        "training.baseline_log": training,
+        "hf.model_revision": _hf_values(_read_json(root / "release" / "huggingface-evidence.json")),
+    }
+
+    weighted_report = root / "reports" / "defect1_weighted" / "eval_results.md"
+    weighted_log = root / "reports" / "defect1_weighted" / "training_results.csv"
+    if weighted_report.exists():
+        weighted_eval = _parse_eval_report(weighted_report)
+        actual_by_claim["metrics.weighted_eval"] = weighted_eval["overall"]
+        actual_by_claim["metrics.weighted_per_class"] = weighted_eval["classes"]
+    if weighted_log.exists():
+        actual_by_claim["training.weighted_log"] = _parse_training_log(weighted_log)
+
+    for claim_id, actual in actual_by_claim.items():
+        claim = claims.get(claim_id)
+        if claim is None:
+            if claim_id.startswith("metrics.weighted") or claim_id == "training.weighted_log":
+                continue
+            errors.append(f"{claim_id}: missing structured claim")
+            continue
+        _compare(errors, claim_id, claim.get("value"), actual)
+
+    for class_name, eval_counts in baseline_eval["classes"].items():
+        dataset_counts = dataset["classes"].get(class_name)
+        if dataset_counts is None:
+            errors.append(f"{class_name}: missing from dataset_stats.md")
+            continue
+        for field in ("val_images", "val_instances"):
+            if eval_counts[field] != dataset_counts[field]:
+                errors.append(
+                    f"{class_name}.{field}: eval_results={eval_counts[field]!r}, "
+                    f"dataset_stats={dataset_counts[field]!r}"
+                )
+    return sorted(errors)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path("."))
+    args = parser.parse_args()
+    errors = verify_repository_claims(args.root)
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}")
+        raise SystemExit(1)
+    print("Static claim evidence is internally consistent.")
+
+
+if __name__ == "__main__":
+    main()
