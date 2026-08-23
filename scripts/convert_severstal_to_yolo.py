@@ -75,6 +75,8 @@ def rle_decode(rle: str, height: int = IMG_HEIGHT, width: int = IMG_WIDTH) -> np
             raise ValueError("RLE run exceeds mask size")
         if previous_end and start <= previous_end:
             raise ValueError("RLE runs must not overlap")
+        if previous_end and start == previous_end + 1:
+            raise ValueError("RLE runs must not be adjacent; merge them into one canonical run")
         flat[start - 1 : end] = 1
         previous_start = start
         previous_end = end
@@ -173,8 +175,12 @@ def polygon_to_label_line(class_id: int, polygon: np.ndarray) -> str:
     normalized = polygon_array.astype(np.float64)
     if not np.all(np.isfinite(normalized)):
         raise ValueError("polygon coordinates must be finite")
+    x_coords, y_coords = normalized[:, 0], normalized[:, 1]
+    if np.any((x_coords < 0) | (x_coords >= IMG_WIDTH)) or np.any(
+        (y_coords < 0) | (y_coords >= IMG_HEIGHT)
+    ):
+        raise ValueError(f"polygon coordinates must lie inside the {IMG_WIDTH}x{IMG_HEIGHT} image")
     normalized = normalized / [IMG_WIDTH, IMG_HEIGHT]
-    normalized = normalized.clip(0.0, 1.0)
     coords = " ".join(f"{x:.6f} {y:.6f}" for x, y in normalized)
     return f"{class_id - 1} {coords}"  # Severstal 1-4 -> YOLO 0-3
 

@@ -71,8 +71,8 @@
     },
     {
       "path": "docs/superpowers/plans/2026-08-24-cpu-clean-public-candidate.md",
-      "sha256": "c6a383986ef407dfe0373501c04a22e32822a7784bbc49359015aaa27ced001f",
-      "size": 21760,
+      "sha256": "79515f29dcc7369588c7503b9cdb0f7171984af856119e5a846b3b534265c9cd",
+      "size": 21767,
       "category": "release-process",
       "license_basis": "project-authored candidate documentation; MIT repository license"
     },
@@ -113,8 +113,8 @@
     },
     {
       "path": "release/PUBLICATION_CHECKLIST.md",
-      "sha256": "29300bb8724087101731b184d2da0d5f22f38673a50a6c70387f137ffd2c9042",
-      "size": 2571,
+      "sha256": "eef1465745b5ae0aac50c93c980d932c173c937b357dab33247d18d6ac81b75b",
+      "size": 4627,
       "category": "release-policy",
       "license_basis": "project-authored candidate checklist; MIT repository license"
     },
@@ -204,8 +204,8 @@
     },
     {
       "path": "scripts/convert_severstal_to_yolo.py",
-      "sha256": "72bc7a53da1c54183a7799ef367942c5f32be60778008e2f906f16fd0d435603",
-      "size": 18419,
+      "sha256": "feeb487de73ea4268d15cff794fbdd3e69b9f30662f0d40b9e49f64bbebbc17b",
+      "size": 18812,
       "category": "source-code",
       "license_basis": "project-authored; MIT repository license; OpenCV dependency separate"
     },
@@ -239,8 +239,8 @@
     },
     {
       "path": "tests/test_convert_severstal_to_yolo.py",
-      "sha256": "dc02b2502e7da6557f116fe9f3d1e1f45ef5829d25e02d9906021f094693976b",
-      "size": 10608,
+      "sha256": "08ad6db3b25254b3f76b8614b149711ba49e1a612f57d28d0042e3d42692909f",
+      "size": 11037,
       "category": "test-code",
       "license_basis": "project-authored synthetic tests; MIT repository license"
     },
@@ -253,8 +253,8 @@
     },
     {
       "path": "tests/test_release_audit.py",
-      "sha256": "4e003b983977b68d497cc9ba3b63b33cbf8f000fe02e18e2f8f0a20621c51bfa",
-      "size": 7301,
+      "sha256": "e72607d1f155e9337ad236b8fb90b8edb67c3b381af969d6364285adf7855988",
+      "size": 8006,
       "category": "test-code",
       "license_basis": "project-authored synthetic tests; MIT repository license"
     },
@@ -267,8 +267,8 @@
     },
     {
       "path": "tests/test_verify_claims.py",
-      "sha256": "5fa70e265a7d90d4bd2ea535ac6cd74d68635fe687155d20250d8bf4a948cac8",
-      "size": 6799,
+      "sha256": "79c793ba76d2d2eb624791c4b8d50a6e08093b78a212dc813d8618d349e8f053",
+      "size": 14139,
       "category": "test-code",
       "license_basis": "project-authored synthetic tests; MIT repository license"
     },
@@ -288,15 +288,15 @@
     },
     {
       "path": "tools/release_audit.py",
-      "sha256": "3def25f68e87e9120961f0aac48dace0e4d7472b564383089d708f37848df9e0",
-      "size": 10913,
+      "sha256": "3fb7803390ae9c50b3003fe71592a04da420e7eb10d77f2c9f1f8169341d93b7",
+      "size": 11060,
       "category": "source-code",
       "license_basis": "project-authored; MIT repository license"
     },
     {
       "path": "tools/verify_claims.py",
-      "sha256": "2dcdc4b785d750718b59645c1ebfeb673f6555e64987f8cee492e77f6d65621d",
-      "size": 10209,
+      "sha256": "e306032f1aa44441bdb6e72066d692dcdc968e8a2201026140caccb0361cdd88",
+      "size": 15025,
       "category": "source-code",
       "license_basis": "project-authored; MIT repository license"
     },

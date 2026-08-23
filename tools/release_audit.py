@@ -37,6 +37,9 @@ FORBIDDEN_SUFFIXES = {
     ".pkl",
     ".png",
     ".pt",
+    ".pth",
+    ".ckpt",
+    ".safetensors",
     ".tar",
     ".tif",
     ".tiff",
@@ -44,13 +47,15 @@ FORBIDDEN_SUFFIXES = {
 }
 SECRET_PATTERNS = (
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"hf_[A-Za-z0-9]{20,}"),
-    re.compile(r"AKIA[A-Z0-9]{16}"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"A(?:KI|SI)A[A-Z0-9]{16}"),
+    re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----"),
 )
 PERSONAL_PATH_PATTERNS = (
-    re.compile(r"(?i)[A-Z]:\\Users\\[^\\/\s]+"),
+    re.compile(r"(?i)[A-Z]:[\\/]+Users[\\/]+[^\\/\s]+"),
     re.compile(r"/home/[A-Za-z0-9._-]+/"),
+    re.compile(r"/Users/[A-Za-z0-9._-]+/"),
 )
 
 
@@ -122,8 +127,8 @@ def _walk_release_files(root: Path) -> tuple[set[str], list[str]]:
 
 def _forbidden_artifact(path: str) -> bool:
     parts = PurePosixPath(path).parts
-    return bool(parts and parts[0].lower() in FORBIDDEN_TOP_DIRECTORIES) or PurePosixPath(path).suffix.lower() in (
-        FORBIDDEN_SUFFIXES
+    return any(part.lower() in FORBIDDEN_TOP_DIRECTORIES for part in parts) or (
+        PurePosixPath(path).suffix.lower() in FORBIDDEN_SUFFIXES
     )
 
 

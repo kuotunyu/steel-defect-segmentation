@@ -74,6 +74,7 @@ def test_rle_decode_rejects_an_incomplete_start_length_pair() -> None:
         ("6 2", "exceeds mask size"),
         ("3 2 2 1", "strictly ordered"),
         ("1 3 3 1", "overlap"),
+        ("1 1 2 1", "adjacent"),
     ],
 )
 def test_rle_decode_rejects_malformed_or_noncanonical_runs(rle: str, message: str) -> None:
@@ -87,12 +88,25 @@ def test_rle_decode_rejects_nonpositive_dimensions(height: int, width: int) -> N
         rle_decode("1 1", height=height, width=width)
 
 
-def test_polygon_to_label_line_zero_indexes_and_clips_coordinates() -> None:
-    polygon = np.array([[0, 0], [1600, 256], [-10, 300]])
+def test_polygon_to_label_line_zero_indexes_and_normalizes_valid_boundary_coordinates() -> None:
+    polygon = np.array([[0, 0], [1599, 255], [1, 255]])
 
     line = polygon_to_label_line(1, polygon)
 
-    assert line == "0 0.000000 0.000000 1.000000 1.000000 0.000000 1.000000"
+    assert line == "0 0.000000 0.000000 0.999375 0.996094 0.000625 0.996094"
+
+
+@pytest.mark.parametrize(
+    "invalid_point",
+    [(-1, 0), (1600, 0), (0, -1), (0, 256)],
+)
+def test_polygon_to_label_line_rejects_out_of_image_coordinates(
+    invalid_point: tuple[int, int],
+) -> None:
+    polygon = np.array([[0, 0], [1, 0], invalid_point])
+
+    with pytest.raises(ValueError, match="inside the 1600x256 image"):
+        polygon_to_label_line(1, polygon)
 
 
 def test_mask_to_instances_uses_eight_connectivity_for_diagonal_pixels() -> None:

@@ -70,6 +70,11 @@ def test_unallowlisted_and_missing_files_fail_closed(tmp_path: Path) -> None:
         "data/train.csv",
         "datasets/archive.zip",
         "runs/results.txt",
+        "reports/nested/weights/model.txt",
+        "reports/artifacts/data/sample.txt",
+        "models/model.safetensors",
+        "models/model.pth",
+        "models/model.ckpt",
     ],
 )
 def test_forbidden_artifact_paths_are_rejected(tmp_path: Path, relative_path: str) -> None:
@@ -104,9 +109,18 @@ def test_git_lfs_pointer_is_rejected_even_with_a_text_extension(tmp_path: Path) 
         ("github_pat_" + "A" * 30, "secret-like content"),
         ("hf_" + "A" * 30, "secret-like content"),
         ("AKIA" + "A" * 16, "secret-like content"),
+        ("ASIA" + "A" * 16, "secret-like content"),
+        ("ghp_" + "A" * 36, "secret-like content"),
+        ("gho_" + "A" * 36, "secret-like content"),
+        ("ghu_" + "A" * 36, "secret-like content"),
+        ("ghs_" + "A" * 36, "secret-like content"),
+        ("ghr_" + "A" * 36, "secret-like content"),
         ("-----BEGIN " + "PRIVATE KEY-----", "secret-like content"),
+        ("-----BEGIN ENCRYPTED " + "PRIVATE KEY-----", "secret-like content"),
         ("C:" + r"\Users\Alice\project", "personal absolute path"),
+        ("C:/" + "Users/Alice/project", "personal absolute path"),
         ("/home/" + "alice/project", "personal absolute path"),
+        ("/Users/" + "alice/project", "personal absolute path"),
     ],
 )
 def test_privacy_scan_rejects_secret_like_content_and_personal_paths(

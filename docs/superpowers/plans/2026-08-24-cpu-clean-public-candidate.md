@@ -324,8 +324,8 @@ literal text tree passes the path gate.
 
 - [ ] **Step 2: Write privacy/notebook tests and verify RED**
 
-Fail on private-key headers, GitHub/HF/AWS token prefixes, `C:\\Users\\...`,
-`/home/<name>/...`, notebook outputs, and non-null execution counts. Do not flag
+Fail on private-key headers, GitHub/HF/AWS token prefixes, Windows or Unix
+user-profile absolute paths, notebook outputs, and non-null execution counts. Do not flag
 credential environment-variable names such as `KAGGLE_API_TOKEN` when no value
 is embedded.
 

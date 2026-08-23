@@ -7,7 +7,7 @@ import csv
 import json
 import re
 from decimal import Decimal
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from app.model_artifact import HF_MODEL_FILE, HF_MODEL_REVISION, HF_MODEL_SHA256
@@ -18,6 +18,23 @@ ALLOWED_STATUSES = {
     "historical-unreproduced",
     "blocked",
     "excluded",
+}
+
+EXPECTED_CLAIM_STATUSES = {
+    "dataset.split_summary": "historical-unreproduced",
+    "metrics.baseline_eval": "historical-unreproduced",
+    "metrics.baseline_per_class": "historical-unreproduced",
+    "benchmark.onnx_latency": "historical-unreproduced",
+    "training.baseline_log": "verified-static",
+    "metrics.weighted_eval": "historical-unreproduced",
+    "metrics.weighted_per_class": "historical-unreproduced",
+    "training.weighted_log": "verified-static",
+    "hf.model_revision": "verified-external-metadata",
+    "linkage.hf_model_to_reports": "blocked",
+    "split.historical_membership": "blocked",
+    "converter.synthetic_contracts": "verified-static",
+    "redistribution.image_artifacts": "excluded",
+    "license.ultralytics_model": "verified-external-metadata",
 }
 
 
@@ -147,8 +164,88 @@ def _claim_map(claims_document: dict[str, Any]) -> tuple[dict[str, dict[str, Any
             continue
         if claim.get("status") not in ALLOWED_STATUSES:
             errors.append(f"{claim_id}.status: unsupported status {claim.get('status')!r}")
+        expected_status = EXPECTED_CLAIM_STATUSES.get(claim_id)
+        if expected_status is not None and claim.get("status") != expected_status:
+            errors.append(
+                f"{claim_id}.status: expected {expected_status!r}, found {claim.get('status')!r}"
+            )
+        for field in ("limitations", "publication_wording"):
+            value = claim.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{claim_id}.{field}: non-empty text is required")
+        wording = claim.get("publication_wording", "")
+        if claim.get("status") == "historical-unreproduced" and "historical" not in wording.lower():
+            errors.append(f"{claim_id}.publication_wording: historical caveat is required")
+        if claim.get("status") == "blocked" and "not" not in wording.lower():
+            errors.append(f"{claim_id}.publication_wording: blocked claim must prohibit publication")
+        if claim.get("status") == "excluded" and "not included" not in wording.lower():
+            errors.append(f"{claim_id}.publication_wording: exclusion must say not included")
         claims[claim_id] = claim
+    for claim_id in EXPECTED_CLAIM_STATUSES.keys() - claims.keys():
+        errors.append(f"{claim_id}: missing required claim")
     return claims, errors
+
+
+def _publication_allowlisted_paths(root: Path) -> set[str]:
+    policy = _read_json(root / "release" / "publication-allowlist.json")
+    return {
+        entry["path"]
+        for entry in policy.get("files", [])
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str)
+    }
+
+
+def _evidence_path(root: Path, value: Any) -> tuple[str, Path] | None:
+    if not isinstance(value, str) or not value or "\\" in value:
+        return None
+    relative = PurePosixPath(value)
+    if relative.is_absolute() or ".." in relative.parts or value != relative.as_posix():
+        return None
+    candidate = (root / Path(*relative.parts)).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        return None
+    return value, candidate
+
+
+def _verify_readme(root: Path, claims: dict[str, dict[str, Any]]) -> list[str]:
+    text = (root / "README.md").read_text(encoding="utf-8")
+    lower = text.lower()
+    required_disclaimers = (
+        "historical, unreproduced",
+        "not current-version performance guarantees",
+        "artifact-to-report linkage is **blocked**",
+        "conditional go",
+        "no-go",
+    )
+    errors = []
+    for phrase in required_disclaimers:
+        if phrase not in lower:
+            errors.append(f"README missing release disclaimer: {phrase!r}")
+
+    calibrated_groups = {
+        "baseline metrics": [
+            claims["metrics.baseline_eval"]["value"]["mask_map50"],
+            claims["metrics.baseline_eval"]["value"]["mask_map50_95"],
+        ],
+        "weighted metrics": [
+            claims["metrics.weighted_eval"]["value"]["mask_map50"],
+            claims["metrics.weighted_eval"]["value"]["mask_map50_95"],
+        ],
+        "GPU benchmark": [
+            claims["benchmark.onnx_latency"]["value"]["gpu"]["mean_ms"],
+            claims["benchmark.onnx_latency"]["value"]["gpu"]["p95_ms"],
+        ],
+        "CPU benchmark": [
+            claims["benchmark.onnx_latency"]["value"]["cpu"]["mean_ms"],
+            claims["benchmark.onnx_latency"]["value"]["cpu"]["p95_ms"],
+        ],
+    }
+    for label, values in calibrated_groups.items():
+        if any(str(value) not in text for value in values):
+            errors.append(f"README missing calibrated {label}")
+    return errors
 
 
 def _hf_values(evidence: dict[str, Any]) -> dict[str, Any]:
@@ -169,12 +266,22 @@ def verify_repository_claims(root: Path) -> list[str]:
     root = root.resolve()
     claims_document = _read_json(root / "release" / "claims.json")
     claims, errors = _claim_map(claims_document)
+    allowlisted_paths = _publication_allowlisted_paths(root)
     for claim_id, claim in claims.items():
-        for evidence_path in claim.get("evidence", []):
-            if not isinstance(evidence_path, str) or not evidence_path or Path(evidence_path).is_absolute():
-                errors.append(f"{claim_id}.evidence invalid: {evidence_path!r}")
-            elif not (root / evidence_path).is_file():
+        evidence = claim.get("evidence", [])
+        if not isinstance(evidence, list):
+            errors.append(f"{claim_id}.evidence: expected a list")
+            continue
+        for evidence_value in evidence:
+            validated = _evidence_path(root, evidence_value)
+            if validated is None:
+                errors.append(f"{claim_id}.evidence invalid: {evidence_value!r}")
+                continue
+            evidence_path, absolute_path = validated
+            if not absolute_path.is_file():
                 errors.append(f"{claim_id}.evidence missing: {evidence_path}")
+            elif evidence_path not in allowlisted_paths:
+                errors.append(f"{claim_id}.evidence not allowlisted: {evidence_path}")
 
     baseline_eval = _parse_eval_report(root / "reports" / "eval_results.md")
     dataset = _parse_dataset_stats(root / "reports" / "dataset_stats.md")
@@ -230,6 +337,7 @@ def verify_repository_claims(root: Path) -> list[str]:
             f"app.model_artifact.onnx_lfs_sha256: app={HF_MODEL_SHA256!r}, "
             f"evidence={hf_values['onnx_lfs_sha256']!r}"
         )
+    errors.extend(_verify_readme(root, claims))
     return sorted(errors)
 
 
