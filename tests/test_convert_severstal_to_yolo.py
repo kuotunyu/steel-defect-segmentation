@@ -1,3 +1,4 @@
+import json
 import random
 
 import cv2
@@ -10,6 +11,8 @@ from scripts.convert_severstal_to_yolo import (
     rle_decode,
     rle_encode,
     stratified_split,
+    validate_split_invariants,
+    write_split_manifest,
 )
 
 
@@ -239,8 +242,88 @@ def test_stratified_split_is_deterministic_and_keeps_strata_represented() -> Non
     train_ids, val_ids = first
 
     assert first == second
+    assert val_ids == {"class1-3", "class1-7", "combo-1", "negative-1"}
     assert train_ids.isdisjoint(val_ids)
     assert train_ids | val_ids == {image_id for ids in strata.values() for image_id in ids}
     assert len(val_ids) == 4
     for ids in strata.values():
         assert val_ids.intersection(ids)
+
+
+def test_stratified_split_represents_rare_strata_only_when_large_enough() -> None:
+    strata = {
+        "rare": [f"rare-{i}" for i in range(5)],
+        "tiny": [f"tiny-{i}" for i in range(4)],
+    }
+
+    train_ids, val_ids = stratified_split(strata, val_frac=0.01, rng=random.Random(7))
+
+    assert len(val_ids.intersection(strata["rare"])) == 1
+    assert not val_ids.intersection(strata["tiny"])
+    assert train_ids | val_ids == {image_id for ids in strata.values() for image_id in ids}
+
+
+@pytest.mark.parametrize(
+    ("strata", "message"),
+    [
+        ({"one": ["same.jpg", "same.jpg"]}, "duplicate image IDs in strata: same.jpg"),
+        ({"one": ["same.jpg"], "two": ["same.jpg"]}, "duplicate image IDs in strata: same.jpg"),
+        ({"one": ["  "]}, "blank image IDs"),
+    ],
+)
+def test_stratified_split_rejects_ambiguous_input_membership(strata: dict[str, list[str]], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        stratified_split(strata, val_frac=0.2, rng=random.Random(42))
+
+
+@pytest.mark.parametrize("val_frac", [0.0, 1.0, -0.1, 1.1])
+def test_stratified_split_rejects_invalid_validation_fraction(val_frac: float) -> None:
+    with pytest.raises(ValueError, match="val_frac must be between 0 and 1"):
+        stratified_split({"one": ["image.jpg"]}, val_frac=val_frac, rng=random.Random(42))
+
+
+@pytest.mark.parametrize(
+    ("train_ids", "val_ids", "message"),
+    [
+        ({"a.jpg", "b.jpg"}, {"b.jpg"}, "train/val overlap: b.jpg"),
+        ({"a.jpg"}, set(), "missing from split: b.jpg"),
+        ({"a.jpg", "b.jpg", "extra.jpg"}, set(), "unexpected split IDs: extra.jpg"),
+    ],
+)
+def test_validate_split_invariants_rejects_leakage_or_membership_drift(
+    train_ids: set[str], val_ids: set[str], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        validate_split_invariants({"one": ["a.jpg", "b.jpg"]}, train_ids, val_ids)
+
+
+def test_write_split_manifest_records_canonical_membership_evidence(tmp_path) -> None:
+    strata = {"1": ["a.jpg", "b.jpg"], "neg": ["negative.jpg"]}
+    train_ids = {"negative.jpg", "a.jpg"}
+    val_ids = {"b.jpg"}
+    path = tmp_path / "split_manifest.json"
+
+    write_split_manifest(
+        path,
+        seed=42,
+        val_frac=0.2,
+        strata=strata,
+        train_ids=train_ids,
+        val_ids=val_ids,
+    )
+
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    assert manifest == {
+        "schema_version": 1,
+        "integrity_notice": "SHA-256 identifies split membership; it is not redistribution authorization.",
+        "seed": 42,
+        "val_frac": 0.2,
+        "counts": {"train": 2, "val": 1, "total": 3},
+        "strata": {
+            "1": {"total": 2, "train": 1, "val": 1},
+            "neg": {"total": 1, "train": 1, "val": 0},
+        },
+        "train_ids": ["a.jpg", "negative.jpg"],
+        "val_ids": ["b.jpg"],
+        "membership_sha256": "f96abbbd8468df88049441a19fe6450bb7b13a373c94b39e954d299fc3585f5c",
+    }

@@ -25,6 +25,8 @@ Example:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import random
 import shutil
 import sys
@@ -177,8 +179,39 @@ def polygon_to_label_line(class_id: int, polygon: np.ndarray) -> str:
     return f"{class_id - 1} {coords}"  # Severstal 1-4 -> YOLO 0-3
 
 
+def _validated_strata_ids(strata: dict[str, list[str]]) -> set[str]:
+    """Return unique image IDs after rejecting ambiguous stratum membership."""
+    all_ids = [image_id for key in sorted(strata) for image_id in strata[key]]
+    if any(not isinstance(image_id, str) or not image_id.strip() for image_id in all_ids):
+        raise ValueError("strata contain blank image IDs")
+    duplicates = sorted(image_id for image_id, count in Counter(all_ids).items() if count > 1)
+    if duplicates:
+        raise ValueError(f"duplicate image IDs in strata: {', '.join(duplicates)}")
+    return set(all_ids)
+
+
+def validate_split_invariants(
+    strata: dict[str, list[str]], train_ids: set[str], val_ids: set[str]
+) -> None:
+    """Reject image-level overlap, omissions, and additions in a split."""
+    expected_ids = _validated_strata_ids(strata)
+    overlap = sorted(train_ids & val_ids)
+    if overlap:
+        raise ValueError(f"train/val overlap: {', '.join(overlap)}")
+    actual_ids = train_ids | val_ids
+    missing = sorted(expected_ids - actual_ids)
+    if missing:
+        raise ValueError(f"missing from split: {', '.join(missing)}")
+    unexpected = sorted(actual_ids - expected_ids)
+    if unexpected:
+        raise ValueError(f"unexpected split IDs: {', '.join(unexpected)}")
+
+
 def stratified_split(strata: dict[str, list[str]], val_frac: float, rng: random.Random) -> tuple[set[str], set[str]]:
     """Split image ids into train/val per stratum so rare class combos stay balanced."""
+    if not 0 < val_frac < 1:
+        raise ValueError("val_frac must be between 0 and 1")
+    _validated_strata_ids(strata)
     train_ids, val_ids = set(), set()
     for key in sorted(strata):
         ids = sorted(strata[key])
@@ -188,7 +221,45 @@ def stratified_split(strata: dict[str, list[str]], val_frac: float, rng: random.
             n_val = 1
         val_ids.update(ids[:n_val])
         train_ids.update(ids[n_val:])
+    validate_split_invariants(strata, train_ids, val_ids)
     return train_ids, val_ids
+
+
+def write_split_manifest(
+    path: Path,
+    *,
+    seed: int,
+    val_frac: float,
+    strata: dict[str, list[str]],
+    train_ids: set[str],
+    val_ids: set[str],
+) -> None:
+    """Write membership evidence for a future dataset conversion run."""
+    validate_split_invariants(strata, train_ids, val_ids)
+    sorted_train = sorted(train_ids)
+    sorted_val = sorted(val_ids)
+    membership = {"train_ids": sorted_train, "val_ids": sorted_val}
+    canonical = json.dumps(membership, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+    per_stratum = {}
+    for key in sorted(strata):
+        ids = set(strata[key])
+        per_stratum[key] = {
+            "total": len(ids),
+            "train": len(ids & train_ids),
+            "val": len(ids & val_ids),
+        }
+    manifest = {
+        "schema_version": 1,
+        "integrity_notice": "SHA-256 identifies split membership; it is not redistribution authorization.",
+        "seed": seed,
+        "val_frac": val_frac,
+        "counts": {"train": len(train_ids), "val": len(val_ids), "total": len(train_ids | val_ids)},
+        "strata": per_stratum,
+        **membership,
+        "membership_sha256": hashlib.sha256(canonical).hexdigest(),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def write_sanity_overlay(
@@ -252,6 +323,14 @@ def main() -> None:
     for image_id in negatives:
         strata["neg"].append(image_id)
     train_ids, val_ids = stratified_split(strata, args.val_frac, rng)
+    write_split_manifest(
+        out_dir / "split_manifest.json",
+        seed=args.seed,
+        val_frac=args.val_frac,
+        strata=strata,
+        train_ids=train_ids,
+        val_ids=val_ids,
+    )
 
     for split in ("train", "val"):
         (out_dir / "images" / split).mkdir(parents=True, exist_ok=True)
