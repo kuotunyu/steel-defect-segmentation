@@ -1,9 +1,11 @@
 import json
+import sys
 from pathlib import Path
 
 import pytest
 from tools.build_public_export import build_public_export
 from tools.release_audit import audit_release, build_manifest
+from tools.release_audit import main as release_audit_main
 
 
 def _write_policy(root: Path, extra_paths: list[str] | None = None) -> dict:
@@ -191,6 +193,21 @@ def test_manifest_requires_category_and_license_basis(tmp_path: Path) -> None:
     errors = audit_release(tmp_path)
 
     assert any("license_basis" in error for error in errors)
+
+
+def test_update_manifest_cli_writes_platform_independent_lf(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_clean_release(tmp_path)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["release_audit", "update-manifest", "--root", str(tmp_path)],
+    )
+
+    release_audit_main()
+
+    assert b"\r\n" not in (tmp_path / "release" / "manifest.json").read_bytes()
 
 
 def test_clean_export_copies_exact_bytes_and_refuses_existing_destination(tmp_path: Path) -> None:

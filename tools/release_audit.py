@@ -277,7 +277,11 @@ def main() -> None:
     if args.command == "update-manifest":
         policy = json.loads((root / POLICY_PATH).read_text(encoding="utf-8"))
         manifest = build_manifest(root, policy)
-        (root / MANIFEST_PATH).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        (root / MANIFEST_PATH).write_text(
+            json.dumps(manifest, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         print(f"Updated {MANIFEST_PATH} with {len(manifest['files'])} entries.")
         return
     errors = audit_release(root)

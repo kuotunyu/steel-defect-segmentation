@@ -135,6 +135,7 @@ def _write_fixture(root: Path) -> None:
         "split.historical_membership": "blocked",
         "converter.synthetic_contracts": "verified-static",
         "redistribution.image_artifacts": "excluded",
+        "license.repository": "verified-static",
         "license.ultralytics_model": "verified-external-metadata",
     }
     for claim_id, status in governance_claims.items():
@@ -146,6 +147,11 @@ def _write_fixture(root: Path) -> None:
                 "box_map50": "0.6221",
                 "box_map50_95": "0.3188",
             }
+        elif claim_id == "license.repository":
+            value = {
+                "spdx": "AGPL-3.0-only",
+                "license_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+            }
         if status == "historical-unreproduced":
             wording = "Historical evidence only; it was not rerun."
         elif status == "blocked":
@@ -154,12 +160,13 @@ def _write_fixture(root: Path) -> None:
             wording = "Image artifacts are not included."
         else:
             wording = "Static or external metadata boundary is documented."
+        evidence = ["LICENSE", "pyproject.toml"] if claim_id == "license.repository" else []
         claims["claims"].append(
             {
                 "id": claim_id,
                 "status": status,
                 "value": value,
-                "evidence": [],
+                "evidence": evidence,
                 "limitations": "Synthetic fixture limitation.",
                 "publication_wording": wording,
             }
@@ -190,11 +197,15 @@ def _write_fixture(root: Path) -> None:
         "CPU mean **167.39 ms**; p95 **179.35 ms**.\n"
         "The baseline CSV contains 2 epoch rows; maximum 0.25 at epoch 2.\n"
         "The artifact-to-report linkage is **blocked**.\n"
-        "**Conditional GO** for source and **NO-GO** for excluded artifacts.\n",
+        "Source-only publication: **GO** within the allowlist and **NO-GO** for excluded artifacts.\n",
         encoding="utf-8",
     )
+    (root / "LICENSE").write_bytes(Path("LICENSE").read_bytes())
+    (root / "pyproject.toml").write_bytes(Path("pyproject.toml").read_bytes())
     allowlisted_paths = [
+        "LICENSE",
         "README.md",
+        "pyproject.toml",
         "reports/benchmark.md",
         "reports/dataset_stats.md",
         "reports/eval_results.md",
@@ -339,3 +350,40 @@ def test_readme_claims_and_disclaimers_are_calibrated(
     errors = verify_repository_claims(tmp_path)
 
     assert any(expected_error in error for error in errors), errors
+
+
+def test_repository_spdx_identifier_is_enforced(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    path = tmp_path / "pyproject.toml"
+    text = path.read_text(encoding="utf-8").replace(
+        'license = "AGPL-3.0-only"', 'license = "MIT"'
+    )
+    path.write_text(text, encoding="utf-8")
+
+    errors = verify_repository_claims(tmp_path)
+
+    assert any("repository license SPDX" in error for error in errors), errors
+
+
+def test_repository_requires_the_official_complete_agpl_v3_text(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    (tmp_path / "LICENSE").write_text(
+        "GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3, 19 November 2007\n",
+        encoding="utf-8",
+    )
+
+    errors = verify_repository_claims(tmp_path)
+
+    assert any("official AGPL-3.0 license text" in error for error in errors), errors
+
+
+def test_publication_allowlist_must_not_retain_mit_relicensing_language(tmp_path: Path) -> None:
+    _write_fixture(tmp_path)
+    path = tmp_path / "release" / "publication-allowlist.json"
+    policy = json.loads(path.read_text(encoding="utf-8"))
+    policy["files"][0]["license_basis"] = "project-authored; MIT repository license"
+    path.write_text(json.dumps(policy), encoding="utf-8")
+
+    errors = verify_repository_claims(tmp_path)
+
+    assert any("allowlist still references MIT" in error for error in errors), errors

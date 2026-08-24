@@ -8,122 +8,108 @@
   "files": [
     {
       "path": ".gitattributes",
-      "sha256": "9e964659a53cb2ad3c264d932eaa7f5d6d943e96312bbb328e89651ff316e745",
-      "size": 203,
+      "sha256": "ce73c816d1112d31beea64ac6a0def8f763e9517df72653b23e65481722d4cc7",
+      "size": 305,
       "category": "repository-metadata",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": ".github/workflows/ci.yml",
       "sha256": "9da639163f1849e419a80cd0beca2d0a1c55b1b663e6e05f9ba5e002c64d05c4",
       "size": 1525,
       "category": "ci",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": ".gitignore",
       "sha256": "7c7fcf0e2f52a2f479b80cb9116c486bf8452e78d897cd4333cb2a568c405e5d",
       "size": 488,
       "category": "repository-metadata",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "LICENSE",
-      "sha256": "1a4c2c11a6b7b08297b1733e5afbeec97448a73f68fd437cb1f00fe627809845",
-      "size": 1067,
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "size": 34523,
       "category": "license-text",
-      "license_basis": "existing MIT license notice"
+      "license_basis": "official GNU AGPL v3 license text copied verbatim from gnu.org"
     },
     {
       "path": "README.md",
-      "sha256": "255432db8054f75bdb76cb0da886cc4bb4b5c70671661bbf9f985490fbc687d0",
-      "size": 7281,
+      "sha256": "d6408644072d08c232b111448132027aba3ce70c82544ad2ada2f317b1306927",
+      "size": 8183,
       "category": "documentation",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "app/app.py",
       "sha256": "38499ff861e7eabecd330b21bcd1d37a84384e1f38cb67fcb4f939eef23af6e7",
       "size": 4963,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license; runtime dependencies separately licensed"
+      "license_basis": "project-authored; AGPL-3.0-only repository license; runtime dependencies separately licensed"
     },
     {
       "path": "app/model_artifact.py",
       "sha256": "a341de85890dd0b325a42f9e022b8a3ce1e59a2beca8762ef43361d7b48f6428",
       "size": 1390,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license; external model separately licensed"
+      "license_basis": "project-authored; AGPL-3.0-only repository license; external model separately licensed"
     },
     {
       "path": "app/requirements.txt",
       "sha256": "03addb2b878b6d3b394720db56e2b9a84363b507c908ff7fc8483991a5583db5",
       "size": 71,
       "category": "dependency-metadata",
-      "license_basis": "project-authored dependency list; package licenses separate"
+      "license_basis": "AGPL-3.0-only project metadata; package licenses separate"
     },
     {
       "path": "app/segmentation_stats.py",
       "sha256": "324cbb88ca9e9c1b8f20f85bfd50863ba60d39e3700734306204e536120870cc",
       "size": 5521,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
-    },
-    {
-      "path": "docs/superpowers/plans/2026-08-24-cpu-clean-public-candidate.md",
-      "sha256": "79515f29dcc7369588c7503b9cdb0f7171984af856119e5a846b3b534265c9cd",
-      "size": 21767,
-      "category": "release-process",
-      "license_basis": "project-authored candidate documentation; MIT repository license"
-    },
-    {
-      "path": "docs/superpowers/specs/2026-08-24-cpu-clean-public-candidate-design.md",
-      "sha256": "9eaf9129d4121c510d310860ec5b6e3a527935794a200e8c699def8d72d55326",
-      "size": 8640,
-      "category": "release-process",
-      "license_basis": "project-authored candidate documentation; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "notebooks/steel_defect_yolo26_train.ipynb",
-      "sha256": "c5078f93d719ab965f402e8103bd455d75577d8e6b3567d1801053a94ac2784f",
-      "size": 16579,
+      "sha256": "8a88f8effb00f8874223103ba0e976fadd373ac023af1fff6c32a2df81377c9c",
+      "size": 16134,
       "category": "source-code",
-      "license_basis": "project-authored output-free notebook; MIT repository license; runtime dependencies separate"
+      "license_basis": "project-authored output-free notebook; AGPL-3.0-only repository license; runtime dependencies separate"
     },
     {
       "path": "pyproject.toml",
-      "sha256": "365b5b59b66bc241681046878ea6c491b5273e15b6b6b21379a436a6e09abc34",
-      "size": 1207,
+      "sha256": "33deb28c8fb3b8bfd26ff9fd75d1162f001f1a3123ba10000290a03a5523d2cb",
+      "size": 1217,
       "category": "dependency-metadata",
-      "license_basis": "project-authored metadata; dependency licenses separate"
+      "license_basis": "AGPL-3.0-only project metadata; dependency licenses separate"
     },
     {
       "path": "release/LICENSE_REVIEW.md",
-      "sha256": "640f0a91a607d1f3c1560c65ea4d19899f6552f68db8e7629f14d43c179a12f4",
-      "size": 4016,
+      "sha256": "d8c795e3771577ef93d77b4b495a675720650b490c5111778f2afaa5663acbef",
+      "size": 5168,
       "category": "release-policy",
-      "license_basis": "project-authored candidate review; MIT repository license"
+      "license_basis": "project-authored candidate review; AGPL-3.0-only repository license"
     },
     {
       "path": "release/PRIVACY_REVIEW.md",
       "sha256": "b36f272b740aa57dba705664f5ac3991af8f42b40fc7d6566a14fcdc9bbd0721",
       "size": 2187,
       "category": "release-policy",
-      "license_basis": "project-authored candidate review; MIT repository license"
+      "license_basis": "project-authored candidate review; AGPL-3.0-only repository license"
     },
     {
       "path": "release/PUBLICATION_CHECKLIST.md",
-      "sha256": "eef1465745b5ae0aac50c93c980d932c173c937b357dab33247d18d6ac81b75b",
-      "size": 4627,
+      "sha256": "6c32cb21c98071f68632ffb9af660200ea45a44ae1dabe42fa97ac9d66a99f0b",
+      "size": 5109,
       "category": "release-policy",
-      "license_basis": "project-authored candidate checklist; MIT repository license"
+      "license_basis": "project-authored candidate checklist; AGPL-3.0-only repository license"
     },
     {
       "path": "release/claims.json",
-      "sha256": "89435f8582a05fabe37f2bad53bd8c8a86f1e5fb9624d834c9767a384a39075d",
-      "size": 8923,
+      "sha256": "bafedd36038bd016c57754b480b46d915ec11c452f8b4e3600502eaebff4958d",
+      "size": 9639,
       "category": "release-evidence",
-      "license_basis": "project-authored audit metadata; factual values attributed to committed reports"
+      "license_basis": "AGPL-3.0-only audit metadata; factual values attributed to committed reports"
     },
     {
       "path": "release/huggingface-evidence.json",
@@ -134,17 +120,17 @@
     },
     {
       "path": "release/publication-allowlist.json",
-      "sha256": "e01f2861faf31c8af4bc67a29aca6abf3f890ab3c5315980fcf04b98118a64a3",
-      "size": 7002,
+      "sha256": "128a85bcfc7094fb48c505bceb7bcdf59ce56196967d39c9baa375818b15a5da",
+      "size": 6872,
       "category": "release-policy",
-      "license_basis": "project-authored candidate policy; MIT repository license"
+      "license_basis": "project-authored candidate policy; AGPL-3.0-only repository license"
     },
     {
       "path": "release/source-exclusions.json",
       "sha256": "47daa43cb17b10d5401a96e858d9327e7738fb14bab606eb40cfaae98eb577fc",
       "size": 4036,
       "category": "release-policy",
-      "license_basis": "project-authored exclusion inventory; excluded bytes are absent"
+      "license_basis": "AGPL-3.0-only exclusion inventory; excluded bytes are absent"
     },
     {
       "path": "release/source-provenance.json",
@@ -158,147 +144,147 @@
       "sha256": "fdfd6d15e8343b6c9928ea1d4817ea40e414b6200891ef2c4ad94772e0f3114f",
       "size": 496,
       "category": "historical-aggregate-evidence",
-      "license_basis": "project-authored aggregate report; no model, dataset, raw sample, or image bytes"
+      "license_basis": "AGPL-3.0-only aggregate report; no model, dataset, raw sample, or image bytes"
     },
     {
       "path": "reports/dataset_stats.md",
       "sha256": "8552e2a1ec763937c8cd55306ceb498843c2c80e5ce2d9182b46fb787e284f4a",
       "size": 727,
       "category": "historical-aggregate-evidence",
-      "license_basis": "project-authored aggregate report; underlying dataset rights not granted"
+      "license_basis": "AGPL-3.0-only aggregate report; underlying dataset rights not granted"
     },
     {
       "path": "reports/defect1_weighted/args.yaml",
       "sha256": "0cc3048bffb120b56e0e3eb264fe6d8c0976c071ba4914457a19b995122196be",
       "size": 1942,
       "category": "historical-run-metadata",
-      "license_basis": "project-authored configuration evidence; no model or dataset bytes"
+      "license_basis": "AGPL-3.0-only configuration evidence; no model or dataset bytes"
     },
     {
       "path": "reports/defect1_weighted/eval_results.md",
       "sha256": "1266ded3def9ee4bd022dccff05eea0e6004568664ceb56b57afa12922364f2f",
       "size": 760,
       "category": "historical-aggregate-evidence",
-      "license_basis": "project-authored aggregate report; no model, dataset, or image bytes"
+      "license_basis": "AGPL-3.0-only aggregate report; no model, dataset, or image bytes"
     },
     {
       "path": "reports/defect1_weighted/training_results.csv",
       "sha256": "eca61dc24bb64cde60a0236a25a950cc8346801771f661d428e96d00000d66a9",
       "size": 13482,
       "category": "historical-aggregate-evidence",
-      "license_basis": "project-authored numeric run log; underlying dataset rights not granted"
+      "license_basis": "AGPL-3.0-only numeric run log; underlying dataset rights not granted"
     },
     {
       "path": "reports/eval_results.md",
       "sha256": "ecbcda82256c088d78e3b137957d6bac80aea12b23dd422ee575d1edc092ecd6",
       "size": 748,
       "category": "historical-aggregate-evidence",
-      "license_basis": "project-authored aggregate report; no model, dataset, or image bytes"
+      "license_basis": "AGPL-3.0-only aggregate report; no model, dataset, or image bytes"
     },
     {
       "path": "reports/training_results.csv",
       "sha256": "81f4b82041d81e70e43164e2592460b36a570398248373f97e86beb58eb962a2",
       "size": 22005,
       "category": "historical-aggregate-evidence",
-      "license_basis": "project-authored numeric run log; underlying dataset rights not granted"
+      "license_basis": "AGPL-3.0-only numeric run log; underlying dataset rights not granted"
     },
     {
       "path": "scripts/convert_severstal_to_yolo.py",
       "sha256": "feeb487de73ea4268d15cff794fbdd3e69b9f30662f0d40b9e49f64bbebbc17b",
       "size": 18812,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license; OpenCV dependency separate"
+      "license_basis": "project-authored; AGPL-3.0-only repository license; OpenCV dependency separate"
     },
     {
       "path": "scripts/evaluate.py",
       "sha256": "244911d55c726acdab262bd39d00ce58895935db74465efb92b57b0735d77dda",
       "size": 4344,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license; Ultralytics runtime separate"
+      "license_basis": "project-authored; AGPL-3.0-only repository license; Ultralytics runtime separate"
     },
     {
       "path": "scripts/export_benchmark.py",
       "sha256": "4f33f12062adf613196e402d251f021d25e64052b74631dff153d364e3169b6e",
       "size": 5263,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license; Ultralytics/ONNX Runtime dependencies separate"
+      "license_basis": "project-authored; AGPL-3.0-only repository license; Ultralytics/ONNX Runtime dependencies separate"
     },
     {
       "path": "scripts/plot_experiment_comparison.py",
       "sha256": "10fb10bf897125bc437b63912c6fb0230ad594c7fbc25289a9830016ee2ae980",
       "size": 5448,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "scripts/plot_training_curve.py",
       "sha256": "9f5f941dd5967e4f36ca6d4c6aacd39b7c3b4a97e052431d8cdc6ac9eeec96a0",
       "size": 2171,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "tests/test_convert_severstal_to_yolo.py",
       "sha256": "08ad6db3b25254b3f76b8614b149711ba49e1a612f57d28d0042e3d42692909f",
       "size": 11037,
       "category": "test-code",
-      "license_basis": "project-authored synthetic tests; MIT repository license"
+      "license_basis": "project-authored synthetic tests; AGPL-3.0-only repository license"
     },
     {
       "path": "tests/test_model_artifact.py",
       "sha256": "463dbebc7c33c3109d86798552e8abf96c61f70579cc2ed8276c42d96a914fef",
       "size": 2177,
       "category": "test-code",
-      "license_basis": "project-authored synthetic tests; MIT repository license"
+      "license_basis": "project-authored synthetic tests; AGPL-3.0-only repository license"
     },
     {
       "path": "tests/test_release_audit.py",
-      "sha256": "e72607d1f155e9337ad236b8fb90b8edb67c3b381af969d6364285adf7855988",
-      "size": 8006,
+      "sha256": "657dbe40463d47451e63ba040b1974734f0cb829c160c3b0a623cca889061297",
+      "size": 8475,
       "category": "test-code",
-      "license_basis": "project-authored synthetic tests; MIT repository license"
+      "license_basis": "project-authored synthetic tests; AGPL-3.0-only repository license"
     },
     {
       "path": "tests/test_segmentation_stats.py",
       "sha256": "6ffff0d118ebf8a1928ab5425f00a2ddd8fdc8a623df724146c7369df6ed9e77",
       "size": 1924,
       "category": "test-code",
-      "license_basis": "project-authored synthetic tests; MIT repository license"
+      "license_basis": "project-authored synthetic tests; AGPL-3.0-only repository license"
     },
     {
       "path": "tests/test_verify_claims.py",
-      "sha256": "79c793ba76d2d2eb624791c4b8d50a6e08093b78a212dc813d8618d349e8f053",
-      "size": 14139,
+      "sha256": "73d35a58ff6a0faa9443ae1e0fd573cc430e10c2bb6c130f2447efe137ddfc1c",
+      "size": 16086,
       "category": "test-code",
-      "license_basis": "project-authored synthetic tests; MIT repository license"
+      "license_basis": "project-authored synthetic tests; AGPL-3.0-only repository license"
     },
     {
       "path": "tools/__init__.py",
       "sha256": "8ec051b19a505f03b30b8d3a43295e82a415d71abd735f16acfdfe1a0e79a43d",
       "size": 43,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "tools/build_public_export.py",
       "sha256": "3b01f6e03f28fb89ac87bcb0a22299dd7695d1e6d72407759d2a38735982d43a",
       "size": 1762,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "tools/release_audit.py",
-      "sha256": "3fb7803390ae9c50b3003fe71592a04da420e7eb10d77f2c9f1f8169341d93b7",
-      "size": 11060,
+      "sha256": "44b0f0567cf15c7adc7e4dc8e53c44d6d6ff67e54c90c5960c27ca59f2d83bbf",
+      "size": 11121,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "tools/verify_claims.py",
-      "sha256": "e306032f1aa44441bdb6e72066d692dcdc968e8a2201026140caccb0361cdd88",
-      "size": 15025,
+      "sha256": "ebd0e551a8e93a86c3bd35141cf4cef7553a813eee51c4bcf63a5861e9f10141",
+      "size": 16562,
       "category": "source-code",
-      "license_basis": "project-authored; MIT repository license"
+      "license_basis": "project-authored; AGPL-3.0-only repository license"
     },
     {
       "path": "uv.lock",

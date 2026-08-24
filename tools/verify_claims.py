@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
+import tomllib
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -19,6 +21,8 @@ ALLOWED_STATUSES = {
     "blocked",
     "excluded",
 }
+
+AGPL_V3_SHA256 = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
 
 EXPECTED_CLAIM_STATUSES = {
     "dataset.split_summary": "historical-unreproduced",
@@ -34,6 +38,7 @@ EXPECTED_CLAIM_STATUSES = {
     "split.historical_membership": "blocked",
     "converter.synthetic_contracts": "verified-static",
     "redistribution.image_artifacts": "excluded",
+    "license.repository": "verified-static",
     "license.ultralytics_model": "verified-external-metadata",
 }
 
@@ -195,6 +200,15 @@ def _publication_allowlisted_paths(root: Path) -> set[str]:
     }
 
 
+def _repository_license_values(root: Path) -> dict[str, str]:
+    license_bytes = (root / "LICENSE").read_bytes().replace(b"\r\n", b"\n")
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    return {
+        "spdx": project.get("project", {}).get("license"),
+        "license_sha256": hashlib.sha256(license_bytes).hexdigest(),
+    }
+
+
 def _evidence_path(root: Path, value: Any) -> tuple[str, Path] | None:
     if not isinstance(value, str) or not value or "\\" in value:
         return None
@@ -216,7 +230,7 @@ def _verify_readme(root: Path, claims: dict[str, dict[str, Any]]) -> list[str]:
         "historical, unreproduced",
         "not current-version performance guarantees",
         "artifact-to-report linkage is **blocked**",
-        "conditional go",
+        "source-only publication",
         "no-go",
     )
     errors = []
@@ -267,6 +281,24 @@ def verify_repository_claims(root: Path) -> list[str]:
     claims_document = _read_json(root / "release" / "claims.json")
     claims, errors = _claim_map(claims_document)
     allowlisted_paths = _publication_allowlisted_paths(root)
+    license_values = _repository_license_values(root)
+    if license_values["spdx"] != "AGPL-3.0-only":
+        errors.append(
+            "repository license SPDX: expected 'AGPL-3.0-only', "
+            f"found {license_values['spdx']!r}"
+        )
+    if license_values["license_sha256"] != AGPL_V3_SHA256:
+        errors.append(
+            "LICENSE must contain the official AGPL-3.0 license text: "
+            f"expected SHA-256 {AGPL_V3_SHA256}, found {license_values['license_sha256']}"
+        )
+    publication_policy = _read_json(root / "release" / "publication-allowlist.json")
+    for entry in publication_policy.get("files", []):
+        if not isinstance(entry, dict):
+            continue
+        license_basis = entry.get("license_basis")
+        if isinstance(license_basis, str) and re.search(r"\bMIT\b", license_basis, re.IGNORECASE):
+            errors.append(f"publication allowlist still references MIT: {entry.get('path')!r}")
     for claim_id, claim in claims.items():
         evidence = claim.get("evidence", [])
         if not isinstance(evidence, list):
@@ -295,6 +327,7 @@ def verify_repository_claims(root: Path) -> list[str]:
         "benchmark.onnx_latency": benchmark,
         "training.baseline_log": training,
         "hf.model_revision": hf_values,
+        "license.repository": license_values,
     }
 
     weighted_report = root / "reports" / "defect1_weighted" / "eval_results.md"

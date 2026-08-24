@@ -4,33 +4,60 @@ Audit date: 2026-08-24
 
 This is a conservative engineering release review, not legal advice.
 
+## Owner decision recorded for this candidate
+
+The owner confirmed authority to publish the retained project-authored code,
+tests, output-free notebook, prose, and aggregate reports. The owner selected
+**AGPL-3.0-only** for that retained repository content. The root [LICENSE](../LICENSE)
+is the complete, verbatim GNU Affero General Public License version 3 text, and
+`pyproject.toml` records the same SPDX identifier.
+
+That decision does not relicense third-party packages, Ultralytics software or
+models, Kaggle competition assets, or external Hugging Face artifacts.
+
 ## Verdict by asset class
 
 | Asset class | Candidate treatment | Engineering verdict |
 |---|---|---|
-| Original repository code and prose | Retained under the existing MIT notice | Conditional GO for filtered source publication, assuming the publisher has the rights represented by the existing notice |
-| Candidate audit code and documents | Added to the MIT-licensed source tree | GO with the same source-only condition |
-| Third-party Python packages | Referenced by dependency metadata; not vendored | Package licenses apply separately; dependency listing is not a license grant |
-| Ultralytics code/architecture/runtime | Referenced/imported; not installed by CPU-only audit | AGPL-3.0 or an applicable Enterprise license is required under Ultralytics' published position |
-| Fine-tuned `.pt` and ONNX artifacts | Not included; optional immutable HF reference only | NO-GO for republication or closed-source/commercial deployment without separate rights review |
-| Severstal images and annotations | Not included | NO-GO for redistribution from this candidate |
-| Sanity/prediction images and demo GIF | Not included | NO-GO because they contain original competition image pixels and no auditable redistribution grant was established |
-| PNG training/comparison charts | Not included under the binary-clean policy | Excluded conservatively; numeric CSV/Markdown evidence remains |
-| Aggregate Markdown/CSV reports | Retained and labeled historical/unreproduced | Conditional GO as non-image project-authored evidence; does not grant dataset/model rights |
+| Owner-approved project code, tests, notebook, and prose | Retained under AGPL-3.0-only | GO in the exact allowlisted source tree |
+| Project-authored aggregate Markdown/CSV reports | Retained, AGPL-3.0-only, and labeled historical/unreproduced | GO as non-image evidence; does not grant underlying dataset/model rights |
+| Third-party Python packages | Referenced by dependency metadata; not vendored | Their own licenses apply; this repository does not relicense them |
+| Ultralytics code/architecture/runtime | Referenced/imported; not installed by the CPU-only audit | Use must satisfy applicable AGPL-3.0 obligations or a separately applicable license |
+| Fine-tuned `.pt` and ONNX artifacts | Not included; immutable HF metadata reference only | NO-GO for republication or provenance claims from this candidate |
+| Severstal images and annotations | Not included | NO-GO for redistribution |
+| Sanity/prediction images and demo GIF | Not included | NO-GO; they contain competition image pixels and no auditable redistribution grant was established |
+| PNG training/comparison charts | Excluded under the binary-clean policy | Numeric CSV/Markdown evidence remains |
+| Hosted inference/Space | Not created | NO-GO pending separate model, data, licensing, and provenance review |
 
-## Ultralytics boundary
+## Repository AGPL boundary
 
-The visible Hugging Face model card is tagged `agpl-3.0`. Ultralytics' current
-[license page](https://www.ultralytics.com/license) says its code, architectures,
-training pipelines, and trained/fine-tuned models require either AGPL-3.0
-compliance or an applicable Enterprise license. It also describes proprietary,
-private, SaaS, embedded, and commercial use as Enterprise-license cases.
+The repository license applies to owner-approved retained project-authored
+material. GNU AGPL v3 includes source-availability obligations for modified
+versions used through network interaction. Anyone distributing, modifying, or
+operating the covered work must assess and satisfy the license terms.
 
-The candidate's `LICENSE` remains the source repository's existing MIT notice;
-no Ultralytics source or model bytes are vendored. MIT licensing of the
-project-authored files does not override obligations that arise when combining
-or running them with Ultralytics software/models. A publisher should present
-that distinction adjacent to every runtime/model instruction.
+A closed-source or private commercial deployment that will not satisfy
+applicable AGPL source-availability obligations requires a separately applicable
+license. When Ultralytics software or models are used, that may mean an
+appropriate Ultralytics Enterprise license. Commercial use is not automatically
+forbidden by this repository; the deployment must use a licensing path that
+actually covers its architecture and distribution/network-use model.
+
+Dependency names in `pyproject.toml`, `uv.lock`, or `app/requirements.txt`
+are metadata only. They do not make dependency packages AGPL-3.0-only, and they
+do not grant model or dataset rights.
+
+## Ultralytics and external-model boundary
+
+The visible Hugging Face model card is tagged `agpl-3.0`. Ultralytics'
+[license page](https://www.ultralytics.com/license) describes AGPL-3.0 and
+Enterprise licensing paths for its software and models.
+
+No Ultralytics source or model bytes are vendored in this candidate. The HF
+repository is recorded only as an immutable external reference. Its current
+artifact metadata is not cryptographically linked to the committed evaluation
+or benchmark reports, so the candidate must not state or imply that those
+artifacts produced the reported metrics.
 
 ## Severstal/Kaggle boundary
 
@@ -39,26 +66,27 @@ Kaggle's official
 labels the data license “Subject to Competition Rules.” The
 [rules page](https://www.kaggle.com/competitions/severstal-steel-defect-detection/rules)
 did not expose a stable, auditable redistribution grant during this review.
-Kaggle's [Terms](https://www.kaggle.com/terms) also require users to respect
-content ownership and competition-specific rules.
+Kaggle's [Terms](https://www.kaggle.com/terms) also require respect for content
+ownership and competition-specific rules.
 
-Consequently the candidate does not infer permission from prior public use,
-small sample size, transformation, overlay, filename, or hash. Every source
-JPG, prediction/sanity overlay, and demo GIF is excluded. Exact paths and
-rationales are in `release/source-exclusions.json`.
+The candidate does not infer permission from prior public use, sample size,
+transformation, overlay, filename, or hash. Source images, annotations,
+prediction/sanity overlays, demo images, datasets, weights, ONNX files, and runs
+remain excluded. Exact imported-source exclusions are recorded in
+`release/source-exclusions.json`.
 
 ## Hashes are not authorization
 
 `release/manifest.json` hashes candidate bytes for integrity. HF LFS hashes
-identify externally hosted artifact metadata. Neither kind of hash proves
-copyright ownership, dataset-rule compliance, model/report provenance, or
-permission to redistribute.
+identify externally hosted artifact metadata. Neither proves copyright
+ownership, competition-rule compliance, model/report provenance, or permission
+to redistribute.
 
 ## Publication decision
 
-- **Conditional GO:** filtered source candidate only, after a human confirms
-  contributor/copyright authority and accepts the disclosed third-party terms.
-- **NO-GO:** competition data or image derivatives, model/ONNX republication,
-  hosted inference/Space deployment, closed-source integration, commercial
-  performance promises, or a claim that HF artifacts produced the committed
-  reports without additional rights and provenance evidence.
+- **GO:** source-only GitHub publication closure for the exact allowlisted,
+  AGPL-3.0-only candidate.
+- **NO-GO:** competition assets or derivatives, model/ONNX republication,
+  hosted inference, unsupported HF-to-report provenance claims, or a
+  closed-source/private commercial deployment without a separately applicable
+  licensing basis when AGPL obligations will not be met.

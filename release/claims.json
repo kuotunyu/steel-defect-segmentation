@@ -146,6 +146,17 @@
       "publication_wording": "Competition images, overlays, demo GIFs, and binary charts are not included."
     },
     {
+      "id": "license.repository",
+      "status": "verified-static",
+      "value": {
+        "spdx": "AGPL-3.0-only",
+        "license_sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+      },
+      "evidence": ["LICENSE", "pyproject.toml", "release/publication-allowlist.json"],
+      "limitations": "This repository license covers owner-approved retained project-authored material only; it does not relicense third-party packages, competition assets, or external model artifacts.",
+      "publication_wording": "Owner-approved retained project-authored content is released under AGPL-3.0-only; third-party dependencies and external artifacts remain under their own terms."
+    },
+    {
       "id": "license.ultralytics_model",
       "status": "verified-external-metadata",
       "value": "AGPL-3.0 or applicable Ultralytics Enterprise license",
