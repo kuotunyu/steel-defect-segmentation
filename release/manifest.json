@@ -288,8 +288,8 @@
     },
     {
       "path": "uv.lock",
-      "sha256": "48b85b3fdf28f43834e5d3782adde3948eeb413b79df2524906b771ab5e7e3f7",
-      "size": 496070,
+      "sha256": "10e4b35650b1bc0fdb9b36c7e66901c6859a1c5b8bb9625aea023c311ee08390",
+      "size": 506279,
       "category": "dependency-lock",
       "license_basis": "generated dependency metadata; package licenses separate"
     }
